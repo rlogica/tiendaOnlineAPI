@@ -70,7 +70,7 @@ public class CustomerController {
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long customerId) {
         Customer customer = customerService.getCustomerById(customerId);
         CustomerDto customerDto = customerMapper.toCustomerDto(customer);
-        return ResponseEntity.ok(customerDto);
+        return new ResponseEntity<>(customerDto, HttpStatus.OK);
     }
     
 

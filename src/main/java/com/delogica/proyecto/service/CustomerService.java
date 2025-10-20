@@ -3,7 +3,8 @@ package com.delogica.proyecto.service;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable; 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ import com.delogica.proyecto.exception.ResourceNotFoundException;
 import com.delogica.proyecto.repository.AddressRepository;
 import com.delogica.proyecto.repository.CustomerRepository;
 import com.delogica.proyecto.repository.OrderRepository;
+import com.delogica.proyecto.repository.Specification.CustomerSpecification;
 
 @Service
 public class CustomerService {
@@ -22,28 +24,22 @@ public class CustomerService {
     private final CustomerRepository customerRepository;
     private final AddressRepository addressRepository;
     private final OrderRepository orderRepository;
+    private final CustomerSpecification customerSpecification;
 
     public CustomerService(CustomerRepository customerRepository, 
-            AddressRepository addressRepository, OrderRepository orderRepository) {
+            AddressRepository addressRepository, OrderRepository orderRepository,
+            CustomerSpecification customerSpecification) {
         this.customerRepository = customerRepository;
         this.addressRepository = addressRepository;
         this.orderRepository = orderRepository;
+        this.customerSpecification = customerSpecification;
     }
     
-    /**
-     * Devuelve una página de clientes.
-     * Si se proporciona un email, filtra los resultados por ese email.
-     * @param email El email por el cual filtrar (opcional).
-     * @param pageable Objeto que contiene la información de paginación (página, tamaño, orden).
-     * @return Una página de clientes.
-     */
+    // Obtener todos los clientes, de forma paginada y filtrada por email
     @Transactional(readOnly = true) 
     public Page<Customer> getAllCustomers(String email, Pageable pageable) {
-        if (email != null && !email.trim().isEmpty()) {
-            return customerRepository.findByEmailContainingIgnoreCase(email, pageable);
-        } else {
-            return customerRepository.findAll(pageable);
-        }
+        Specification<Customer> spec = customerSpecification.findByCriteria(email);
+        return customerRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)

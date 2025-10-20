@@ -21,6 +21,7 @@ public class ProductService {
         this.productSpecification = productSpecification;
     }
 
+    // Obtener todos los productos, de forma paginada y filtrada
     @Transactional(readOnly = true)
     public Page<Product> getAllProducts(String name, Boolean active, Pageable pageable) {
         Specification<Product> spec = productSpecification.findByCriteria(name, active);
