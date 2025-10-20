@@ -1,6 +1,7 @@
 package com.delogica.proyecto.dto.Product;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -15,4 +16,6 @@ public class ProductDto {
     private BigDecimal price;
     private Integer stock;
     private boolean active;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }
