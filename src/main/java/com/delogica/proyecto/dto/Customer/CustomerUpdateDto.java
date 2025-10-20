@@ -3,6 +3,7 @@ package com.delogica.proyecto.dto.Customer;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
@@ -10,8 +11,7 @@ import lombok.Setter;
  * Los campos son opcionales. Solo los campos que se incluyan en el JSON
  * serán considerados para la actualización.
  */
-@Getter
-@Setter
+@Getter @Setter @NoArgsConstructor
 public class CustomerUpdateDto {
 
     @Size(max = 120, message = "El nombre completo no puede exceder los 120 caracteres")

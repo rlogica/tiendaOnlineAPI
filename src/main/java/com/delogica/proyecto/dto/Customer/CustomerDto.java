@@ -4,16 +4,12 @@ import java.util.List;
 
 import com.delogica.proyecto.dto.Address.AddressDto;
 
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
-@Setter
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
+@Setter @Getter @NoArgsConstructor
 public class CustomerDto {
     private Long id;
     private String fullName;
