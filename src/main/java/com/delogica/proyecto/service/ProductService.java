@@ -7,12 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.delogica.proyecto.domain.Product;
-import com.delogica.proyecto.dto.Product.ProductUpdateDto;
 import com.delogica.proyecto.exception.BusinessRuleException;
 import com.delogica.proyecto.exception.ResourceNotFoundException;
-import com.delogica.proyecto.mapper.ProductMapper;
 import com.delogica.proyecto.repository.ProductRepository;
 import com.delogica.proyecto.repository.Specification.ProductSpecification;
+import com.delogica.proyecto.util.UpdateUtils;
 
 import org.springframework.util.StringUtils;
 
@@ -21,13 +20,11 @@ import org.springframework.util.StringUtils;
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductSpecification productSpecification;
-    private final ProductMapper productMapper;
 
     public ProductService(ProductRepository productRepository, 
-            ProductSpecification productSpecification, ProductMapper productMapper) {
+            ProductSpecification productSpecification) {
         this.productRepository = productRepository;
         this.productSpecification = productSpecification;
-        this.productMapper = productMapper;
     }
 
     // Obtener todos los productos, de forma paginada y filtrada
@@ -65,12 +62,12 @@ public class ProductService {
     }
 
     @Transactional
-    public Product updateProduct(Long productId, ProductUpdateDto updateDto) {
+    public Product updateProduct(Long productId, Product product) {
         // Buscar si existe el producto y obtenerlo
         Product existingProduct = getProductById(productId);
 
-        // Aplicar los cambios (el servicio usa el mapper como una herramienta)
-        productMapper.updateProductFromDto(updateDto, existingProduct);
+         // Actualizar solo los campos proporcionados (no nulos)
+        UpdateUtils.merge(product, existingProduct);
 
         // Guardar la entidad (responsabilidad del servicio)
         return productRepository.save(existingProduct);

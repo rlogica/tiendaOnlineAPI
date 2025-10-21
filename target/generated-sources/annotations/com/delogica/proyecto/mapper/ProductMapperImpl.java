@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-21T09:16:12+0200",
+    date = "2025-10-21T11:45:14+0200",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
 )
 @Component
@@ -56,26 +56,22 @@ public class ProductMapperImpl implements ProductMapper {
     }
 
     @Override
-    public void updateProductFromDto(ProductUpdateDto updateDto, Product product) {
-        if ( updateDto == null ) {
-            return;
+    public Product toProduct(ProductUpdateDto productUpdateDto) {
+        if ( productUpdateDto == null ) {
+            return null;
         }
 
-        if ( updateDto.getActive() != null ) {
-            product.setActive( updateDto.getActive() );
+        Product.ProductBuilder product = Product.builder();
+
+        if ( productUpdateDto.getActive() != null ) {
+            product.active( productUpdateDto.getActive() );
         }
-        if ( updateDto.getDescription() != null ) {
-            product.setDescription( updateDto.getDescription() );
-        }
-        if ( updateDto.getName() != null ) {
-            product.setName( updateDto.getName() );
-        }
-        if ( updateDto.getPrice() != null ) {
-            product.setPrice( updateDto.getPrice() );
-        }
-        if ( updateDto.getStock() != null ) {
-            product.setStock( updateDto.getStock() );
-        }
+        product.description( productUpdateDto.getDescription() );
+        product.name( productUpdateDto.getName() );
+        product.price( productUpdateDto.getPrice() );
+        product.stock( productUpdateDto.getStock() );
+
+        return product.build();
     }
 
     @Override

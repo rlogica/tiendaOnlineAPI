@@ -74,11 +74,11 @@ public class ProductController {
             (@PathVariable Long productId, 
             @Valid @RequestBody ProductUpdateDto productUpdateDto) {
 
-        Product updatedProduct = productService.updateProduct(productId, productUpdateDto);
+        Product productToUpdate = productMapper.toProduct(productUpdateDto);
+        Product updatedProduct = productService.updateProduct(productId, productToUpdate);
         ProductDto updatedProductDto = productMapper.toProductDto(updatedProduct);
 
         return new ResponseEntity<>(updatedProductDto, HttpStatus.OK);
-
     }
 
     // Borrar producto (baja lógica, activar/desactivar)

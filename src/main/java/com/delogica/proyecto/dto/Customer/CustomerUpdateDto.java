@@ -1,6 +1,7 @@
 package com.delogica.proyecto.dto.Customer;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -14,6 +15,7 @@ import lombok.Setter;
 @Getter @Setter @NoArgsConstructor
 public class CustomerUpdateDto {
 
+    @Pattern(regexp = ".*\\S.*", message = "El nombre completo no puede estar en blanco")
     @Size(max = 120, message = "El nombre completo no puede exceder los 120 caracteres")
     private String fullName;
 

@@ -17,6 +17,7 @@ import com.delogica.proyecto.repository.AddressRepository;
 import com.delogica.proyecto.repository.CustomerRepository;
 import com.delogica.proyecto.repository.OrderRepository;
 import com.delogica.proyecto.repository.Specification.CustomerSpecification;
+import com.delogica.proyecto.util.UpdateUtils;
 
 @Service
 public class CustomerService {
@@ -98,19 +99,17 @@ public class CustomerService {
     @Transactional
     public Customer updateCustomer(Long id, Customer customer) {
         // Obtener el cliente a actualizar
-        Customer customerToUpdate = getCustomerById(id);
+        Customer existingCustomer = getCustomerById(id);
 
         // Validar que el nuevo email no esté en uso por otro cliente
         if (customerRepository.existsByEmail(customer.getEmail())) {
             throw new BusinessRuleException("El email ya está registrado: " + customer.getEmail());
         }
 
-        // Actualizar solo los campos proporcionados
-        customerToUpdate.setFullName(customer.getFullName() != null ? customer.getFullName() : customerToUpdate.getFullName());
-        customerToUpdate.setEmail(customer.getEmail() != null ? customer.getEmail() : customerToUpdate.getEmail());
-        customerToUpdate.setPhone(customer.getPhone() != null ? customer.getPhone() : customerToUpdate.getPhone());
+        // Actualizar solo los campos proporcionados (no nulos)
+        UpdateUtils.merge(customer, existingCustomer);
 
-        return customerRepository.save(customerToUpdate);
+        return customerRepository.save(existingCustomer);
     }
 
     // Marca una dirección como predeterminada para un cliente
