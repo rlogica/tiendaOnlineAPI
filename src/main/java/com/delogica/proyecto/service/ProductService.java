@@ -7,18 +7,27 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.delogica.proyecto.domain.Product;
+import com.delogica.proyecto.dto.Product.ProductUpdateDto;
+import com.delogica.proyecto.exception.BusinessRuleException;
+import com.delogica.proyecto.exception.ResourceNotFoundException;
+import com.delogica.proyecto.mapper.ProductMapper;
 import com.delogica.proyecto.repository.ProductRepository;
 import com.delogica.proyecto.repository.Specification.ProductSpecification;
+
+import org.springframework.util.StringUtils;
 
 
 @Service
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductSpecification productSpecification;
+    private final ProductMapper productMapper;
 
-    public ProductService(ProductRepository productRepository, ProductSpecification productSpecification) {
+    public ProductService(ProductRepository productRepository, 
+            ProductSpecification productSpecification, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.productSpecification = productSpecification;
+        this.productMapper = productMapper;
     }
 
     // Obtener todos los productos, de forma paginada y filtrada
@@ -26,5 +35,70 @@ public class ProductService {
     public Page<Product> getAllProducts(String name, Boolean active, Pageable pageable) {
         Specification<Product> spec = productSpecification.findByCriteria(name, active);
         return productRepository.findAll(spec, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Product getProductById(Long id) {
+        // findById devuelve un Optional<Product>
+        // Si no lo encuentra, orElseThrow lanza la excepción indicada
+        return productRepository.findById(id).orElseThrow(
+            () -> new ResourceNotFoundException("Product not found with id: " + id)
+        );
+    }
+
+    @Transactional
+    public Product createProduct(Product product) {
+       // Gestionar y validar el SKU
+        if (StringUtils.hasText(product.getSku())) {
+            // Si el usuario envía un SKU, validar que no esté en uso
+            if (productRepository.existsBySkuIgnoreCase(product.getSku())) {
+                throw new BusinessRuleException("Ya existe un producto con el SKU: " + product.getSku());
+            }
+        } else {
+            // Si el usuario no envía un SKU, se genera uno automáticamente
+            product.setSku(generateNextSku());
+        }
+
+        // Regla de negocio: un nuevo producto siempre se crea como activo
+        product.setActive(true);
+        return productRepository.save(product);
+    }
+
+    @Transactional
+    public Product updateProduct(Long productId, ProductUpdateDto updateDto) {
+        // Buscar si existe el producto y obtenerlo
+        Product existingProduct = getProductById(productId);
+
+        // Aplicar los cambios (el servicio usa el mapper como una herramienta)
+        productMapper.updateProductFromDto(updateDto, existingProduct);
+
+        // Guardar la entidad (responsabilidad del servicio)
+        return productRepository.save(existingProduct);
+    }
+
+    @Transactional
+    public void desactivate(Long productId) {
+        // Obtener el producto a desactivar
+        Product product = getProductById(productId);
+        // Lógica de baja: Actualizar estado a inactivo
+        product.setActive(false);
+        
+        // No es necesario llamar a productRepository.save(product)
+        //  JPA lo hará al terminar la transacción
+    }
+
+    
+    /**
+     * Genera el siguiente SKU disponible basándose en el ID más alto de la tabla.
+     * La lógica sigue el patrón P-100, P-101, etc.
+     * @return El nuevo SKU generado.
+     */
+    private String generateNextSku() {
+        // Busca el ID más alto. Si la tabla está vacía, devuelve 0.
+        long maxId = productRepository.findMaxId().orElse(0L);
+        // El siguiente ID será el máximo actual + 1.
+        long nextId = maxId + 1;
+        // Se genera el SKU con el formato P-(ID + 99) para obtener P-100, P-101...
+        return "P-" + (nextId + 99);
     }
 }

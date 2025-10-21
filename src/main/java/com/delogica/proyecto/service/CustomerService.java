@@ -97,6 +97,7 @@ public class CustomerService {
     //Actualiza un cliente existente
     @Transactional
     public Customer updateCustomer(Long id, Customer customer) {
+        // Obtener el cliente a actualizar
         Customer customerToUpdate = getCustomerById(id);
 
         // Validar que el nuevo email no esté en uso por otro cliente

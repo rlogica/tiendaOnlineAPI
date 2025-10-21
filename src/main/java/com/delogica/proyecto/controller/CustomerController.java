@@ -47,7 +47,7 @@ public class CustomerController {
         this.addressMapper = addressMapper;
     }
 
-    //Get all customers, de forma paginada y filtrada
+    //Obtener todos los customers, de forma paginada y filtrada
     /**
      * Endpoint para obtener clientes de forma paginada y filtrada.
      * @param email Filtro opcional por email.
@@ -62,10 +62,10 @@ public class CustomerController {
         Page<Customer> customerPage = customerService.getAllCustomers(email, pageable);
         // Convertir la Page<Customer> a una Page<CustomerDto>
         Page<CustomerDto> customerDtoPage = customerPage.map(customerMapper::toCustomerDto);
-        return ResponseEntity.ok(customerDtoPage);
+        return new ResponseEntity<>(customerDtoPage, HttpStatus.OK);
     }
 
-    //Get customer by id
+    //Obtener customers por id
     @GetMapping("/{customerId}")
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long customerId) {
         Customer customer = customerService.getCustomerById(customerId);
@@ -75,7 +75,7 @@ public class CustomerController {
     
 
     //Crear customer 
-    @PostMapping()
+    @PostMapping
     //! @Valid aplica las validaciones definidas en CustomerCreateDto
     public ResponseEntity<CustomerDto> createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
         // Mapear el DTO a las dos entidades por separado
@@ -134,6 +134,6 @@ public class CustomerController {
     @DeleteMapping("/{customerId}")
     public ResponseEntity<Void> deleteCustomerById(@PathVariable Long customerId) {
         customerService.deleteById(customerId);
-        return ResponseEntity.noContent().build();
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }
