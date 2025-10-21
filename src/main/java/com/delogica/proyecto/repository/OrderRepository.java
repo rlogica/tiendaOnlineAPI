@@ -12,7 +12,7 @@ import com.delogica.proyecto.domain.OrderStatus;
 public interface OrderRepository extends JpaRepository<Order, Long>{
 
     // ?probar
-    // Comprueba de forma eficiente si existen pedidos para un cliente específico,
+    // Comprueba si existen pedidos para un cliente específico,
     // teniendo en cuenta ciertos estados de pedido.
     boolean existsByCustomerIdAndStatusIn(Long customerId, List<OrderStatus> statuses);
 }

@@ -23,9 +23,6 @@ import com.delogica.proyecto.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PutMapping;
 
-
-
-
 @RestController
 @RequestMapping("${spring.basePath}/products")
 public class ProductController {

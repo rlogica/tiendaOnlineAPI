@@ -43,6 +43,12 @@ public class ProductService {
         );
     }
 
+    // Obtener todos los productos por una lista de IDs
+    @Transactional(readOnly = true)
+    public java.util.List<Product> findAllById(java.util.List<Long> ids) {
+        return productRepository.findAllById(ids);
+    }
+
     @Transactional
     public Product createProduct(Product product) {
        // Gestionar y validar el SKU

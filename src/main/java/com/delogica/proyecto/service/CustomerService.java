@@ -47,7 +47,14 @@ public class CustomerService {
     public Customer getCustomerById(Long id) {
         // findById devuelve un Optional<Customer>
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
-        return customerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Customer not found with id: " + id));
+        return customerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado con id: " + id));
+    }
+
+    // Verificar si una dirección pertenece a un cliente
+    @Transactional(readOnly = true)
+    public Address getAddressByIdAndCustomer(Long customerId, Long addressId) {
+        return addressRepository.findByIdAndCustomerId(addressId, customerId)
+            .orElseThrow(() -> new ResourceNotFoundException("Dirección con id: " + addressId + " no pertenece al cliente con id: " + customerId));
     }
 
     @Transactional // Para operaciones de escritura en la base de datos
