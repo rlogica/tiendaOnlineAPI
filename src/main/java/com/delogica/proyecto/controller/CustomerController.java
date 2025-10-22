@@ -59,7 +59,7 @@ public class CustomerController {
             @RequestParam(required = false) String email,
             Pageable pageable) {
         // Obtener la página de entidades Customer
-        Page<Customer> customerPage = customerService.getAllCustomers(email, pageable);
+        Page<Customer> customerPage = customerService.findAll(email, pageable);
         // Convertir la Page<Customer> a una Page<CustomerDto>
         Page<CustomerDto> customerDtoPage = customerPage.map(customerMapper::toCustomerDto);
         return new ResponseEntity<>(customerDtoPage, HttpStatus.OK);
@@ -68,7 +68,7 @@ public class CustomerController {
     //Obtener customers por id
     @GetMapping("/{customerId}")
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long customerId) {
-        Customer customer = customerService.getCustomerById(customerId);
+        Customer customer = customerService.findById(customerId);
         CustomerDto customerDto = customerMapper.toCustomerDto(customer);
         return new ResponseEntity<>(customerDto, HttpStatus.OK);
     }

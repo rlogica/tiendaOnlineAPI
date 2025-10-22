@@ -42,7 +42,7 @@ public class ProductController {
             @RequestParam(required = false) Boolean active,
             Pageable pageable) {
 
-        Page<Product> productPage = productService.getAllProducts(name, active, pageable);
+        Page<Product> productPage = productService.findAll(name, active, pageable);
         Page<ProductDto> productDtoPage = productPage.map(productMapper::toProductDto);
 
         return new ResponseEntity<>(productDtoPage, HttpStatus.OK);
@@ -51,7 +51,7 @@ public class ProductController {
     // Obtener producto por id
     @GetMapping("{productId}")
     public ResponseEntity<ProductDto> getProductById(@PathVariable Long productId) {
-        Product product = productService.getProductById(productId);
+        Product product = productService.findById(productId);
         ProductDto productDto = productMapper.toProductDto(product);
         return new ResponseEntity<>(productDto, HttpStatus.OK);
     }

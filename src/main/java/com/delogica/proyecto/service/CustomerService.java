@@ -38,13 +38,13 @@ public class CustomerService {
     
     // Obtener todos los clientes, de forma paginada y filtrada por email
     @Transactional(readOnly = true) 
-    public Page<Customer> getAllCustomers(String email, Pageable pageable) {
+    public Page<Customer> findAll(String email, Pageable pageable) {
         Specification<Customer> spec = customerSpecification.findByCriteria(email);
         return customerRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
-    public Customer getCustomerById(Long id) {
+    public Customer findById(Long id) {
         // findById devuelve un Optional<Customer>
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
         return customerRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Cliente no encontrado con id: " + id));
@@ -52,7 +52,7 @@ public class CustomerService {
 
     // Verificar si una dirección pertenece a un cliente
     @Transactional(readOnly = true)
-    public Address getAddressByIdAndCustomer(Long customerId, Long addressId) {
+    public Address findAddressByIdAndCustomer(Long customerId, Long addressId) {
         return addressRepository.findByIdAndCustomerId(addressId, customerId)
             .orElseThrow(() -> new ResourceNotFoundException("Dirección con id: " + addressId + " no pertenece al cliente con id: " + customerId));
     }
@@ -84,7 +84,7 @@ public class CustomerService {
     @Transactional
     public Address addAddressToCustomer(Long customerId, Address newAddress) {
         // Buscar el cliente. Si no existe, getCustomerById lanzará ResourceNotFoundException
-        Customer customer = getCustomerById(customerId);
+        Customer customer = findById(customerId);
 
         // Si la nueva dirección es la por defecto, desmarcar cualquier otra que lo fuera previamente.
         if (newAddress.isDefault()) {
@@ -106,7 +106,7 @@ public class CustomerService {
     @Transactional
     public Customer updateCustomer(Long id, Customer customer) {
         // Obtener el cliente a actualizar
-        Customer existingCustomer = getCustomerById(id);
+        Customer existingCustomer = findById(id);
 
         // Validar que el nuevo email no esté en uso por otro cliente
         if (customerRepository.existsByEmail(customer.getEmail())) {
@@ -122,7 +122,7 @@ public class CustomerService {
     // Marca una dirección como predeterminada para un cliente
     @Transactional
     public Address setDefaultAddress(Long customerId, Long addressId) {
-        Customer customer = getCustomerById(customerId);
+        Customer customer = findById(customerId);
 
         Address addressToSetDefault = customer.getAddresses().stream()
                 .filter(address -> address.getId().equals(addressId))
@@ -144,7 +144,7 @@ public class CustomerService {
     // Elimina un cliente por su ID
     @Transactional
     public void deleteById(Long customerId) {
-        Customer customer = getCustomerById(customerId); // Esto ya lanza Not Found si no existe.
+        Customer customer = findById(customerId); // Esto ya lanza Not Found si no existe.
         
         // Definir los estados de los pedidos que bloquean el borrado.
          List<OrderStatus> activeStatuses = List.of(OrderStatus.CREATED, OrderStatus.PAID);

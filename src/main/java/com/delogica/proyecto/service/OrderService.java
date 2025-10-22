@@ -59,9 +59,9 @@ public class OrderService {
     @Transactional
     public Order createOrder(OrderCreateDto createDto) {
         // VALIDAR CLIENTE Y DIRECCIÓN
-        Customer customer = customerService.getCustomerById(createDto.getCustomerId());
+        Customer customer = customerService.findById(createDto.getCustomerId());
 
-        Address shippingAddress= customerService.getAddressByIdAndCustomer(
+        Address shippingAddress= customerService.findAddressByIdAndCustomer(
             createDto.getCustomerId(),
             createDto.getShippingAddressId()
         );

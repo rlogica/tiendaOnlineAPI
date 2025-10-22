@@ -29,13 +29,13 @@ public class ProductService {
 
     // Obtener todos los productos, de forma paginada y filtrada
     @Transactional(readOnly = true)
-    public Page<Product> getAllProducts(String name, Boolean active, Pageable pageable) {
+    public Page<Product> findAll(String name, Boolean active, Pageable pageable) {
         Specification<Product> spec = productSpecification.findByCriteria(name, active);
         return productRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
-    public Product getProductById(Long id) {
+    public Product findById(Long id) {
         // findById devuelve un Optional<Product>
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
         return productRepository.findById(id).orElseThrow(
@@ -70,7 +70,7 @@ public class ProductService {
     @Transactional
     public Product updateProduct(Long productId, Product product) {
         // Buscar si existe el producto y obtenerlo
-        Product existingProduct = getProductById(productId);
+        Product existingProduct = findById(productId);
 
          // Actualizar solo los campos proporcionados (no nulos)
         UpdateUtils.merge(product, existingProduct);
@@ -82,7 +82,7 @@ public class ProductService {
     @Transactional
     public void desactivate(Long productId) {
         // Obtener el producto a desactivar
-        Product product = getProductById(productId);
+        Product product = findById(productId);
         // Lógica de baja: Actualizar estado a inactivo
         product.setActive(false);
         
