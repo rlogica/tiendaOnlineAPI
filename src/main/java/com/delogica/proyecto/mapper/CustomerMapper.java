@@ -2,8 +2,11 @@ package com.delogica.proyecto.mapper;
 
 import java.util.List;
 
+import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import com.delogica.proyecto.domain.Customer;
 import com.delogica.proyecto.dto.Customer.CustomerCreateDto;
@@ -22,9 +25,23 @@ public interface CustomerMapper {
         //Ignorar el campo 'addresses' porque se maneja por separado
         //en el controlador para crear la primera dirección.
         @Mapping(target = "addresses", ignore = true)
+        @Mapping(target = "id", ignore = true)
+        @Mapping(target = "createdAt", ignore = true)
+        @Mapping(target = "updatedAt", ignore = true)
         Customer toCustomer(CustomerCreateDto createDto);
 
+        @Mapping(target = "addresses", ignore = true)
+        @Mapping(target = "id", ignore = true)
+        @Mapping(target = "createdAt", ignore = true)
+        @Mapping(target = "updatedAt", ignore = true)
         Customer toCustomer(CustomerUpdateDto updateDto);
+
+        @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+         @Mapping(target = "addresses", ignore = true)
+        @Mapping(target = "id", ignore = true)
+        @Mapping(target = "createdAt", ignore = true)
+        @Mapping(target = "updatedAt", ignore = true)
+        void updateCustomerFromEntity(Customer source, @MappingTarget Customer target);
 
         List<CustomerDto> toCustomerDtoList(List<Customer> customers);
 }

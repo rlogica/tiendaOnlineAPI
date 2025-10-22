@@ -9,22 +9,25 @@ import org.springframework.data.jpa.domain.Specification;
 import com.delogica.proyecto.domain.Product;
 import com.delogica.proyecto.exception.BusinessRuleException;
 import com.delogica.proyecto.exception.ResourceNotFoundException;
+import com.delogica.proyecto.mapper.ProductMapper;
 import com.delogica.proyecto.repository.ProductRepository;
 import com.delogica.proyecto.repository.Specification.ProductSpecification;
-import com.delogica.proyecto.util.UpdateUtils;
 
 import org.springframework.util.StringUtils;
+import java.util.List;
 
 
 @Service
 public class ProductService {
     private final ProductRepository productRepository;
     private final ProductSpecification productSpecification;
+    private final ProductMapper productMapper;
 
     public ProductService(ProductRepository productRepository, 
-            ProductSpecification productSpecification) {
+            ProductSpecification productSpecification, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.productSpecification = productSpecification;
+        this.productMapper = productMapper;
     }
 
     // Obtener todos los productos, de forma paginada y filtrada
@@ -45,7 +48,7 @@ public class ProductService {
 
     // Obtener todos los productos por una lista de IDs
     @Transactional(readOnly = true)
-    public java.util.List<Product> findAllById(java.util.List<Long> ids) {
+    public List<Product> findAllById(List<Long> ids) {
         return productRepository.findAllById(ids);
     }
 
@@ -73,7 +76,7 @@ public class ProductService {
         Product existingProduct = findById(productId);
 
          // Actualizar solo los campos proporcionados (no nulos)
-        UpdateUtils.merge(product, existingProduct);
+        productMapper.updateProductFromEntity(product, existingProduct);
 
         // Guardar la entidad (responsabilidad del servicio)
         return productRepository.save(existingProduct);
@@ -86,8 +89,7 @@ public class ProductService {
         // Lógica de baja: Actualizar estado a inactivo
         product.setActive(false);
         
-        // No es necesario llamar a productRepository.save(product)
-        //  JPA lo hará al terminar la transacción
+        productRepository.save(product);
     }
 
     

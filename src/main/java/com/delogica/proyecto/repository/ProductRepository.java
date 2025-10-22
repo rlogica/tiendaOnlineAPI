@@ -20,5 +20,4 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     @Query("SELECT MAX(p.id) FROM Product p")
     Optional<Long> findMaxId();
 
-    List<Product> findAllById(Iterable<Long> ids);
 }

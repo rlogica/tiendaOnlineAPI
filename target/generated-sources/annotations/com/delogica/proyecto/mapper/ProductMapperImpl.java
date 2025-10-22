@@ -4,14 +4,12 @@ import com.delogica.proyecto.domain.Product;
 import com.delogica.proyecto.dto.Product.ProductCreateDto;
 import com.delogica.proyecto.dto.Product.ProductDto;
 import com.delogica.proyecto.dto.Product.ProductUpdateDto;
-import java.util.ArrayList;
-import java.util.List;
 import javax.annotation.processing.Generated;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-21T12:10:17+0200",
+    date = "2025-10-22T10:32:35+0200",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
 )
 @Component
@@ -75,16 +73,23 @@ public class ProductMapperImpl implements ProductMapper {
     }
 
     @Override
-    public List<ProductDto> toProductDtoList(List<Product> products) {
-        if ( products == null ) {
-            return null;
+    public void updateProductFromEntity(Product source, Product target) {
+        if ( source == null ) {
+            return;
         }
 
-        List<ProductDto> list = new ArrayList<ProductDto>( products.size() );
-        for ( Product product : products ) {
-            list.add( toProductDto( product ) );
+        target.setActive( source.isActive() );
+        if ( source.getDescription() != null ) {
+            target.setDescription( source.getDescription() );
         }
-
-        return list;
+        if ( source.getName() != null ) {
+            target.setName( source.getName() );
+        }
+        if ( source.getPrice() != null ) {
+            target.setPrice( source.getPrice() );
+        }
+        if ( source.getStock() != null ) {
+            target.setStock( source.getStock() );
+        }
     }
 }

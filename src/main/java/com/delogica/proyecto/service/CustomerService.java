@@ -13,11 +13,11 @@ import com.delogica.proyecto.domain.Customer;
 import com.delogica.proyecto.domain.OrderStatus;
 import com.delogica.proyecto.exception.BusinessRuleException;
 import com.delogica.proyecto.exception.ResourceNotFoundException;
+import com.delogica.proyecto.mapper.CustomerMapper;
 import com.delogica.proyecto.repository.AddressRepository;
 import com.delogica.proyecto.repository.CustomerRepository;
 import com.delogica.proyecto.repository.OrderRepository;
 import com.delogica.proyecto.repository.Specification.CustomerSpecification;
-import com.delogica.proyecto.util.UpdateUtils;
 
 @Service
 public class CustomerService {
@@ -26,14 +26,16 @@ public class CustomerService {
     private final AddressRepository addressRepository;
     private final OrderRepository orderRepository;
     private final CustomerSpecification customerSpecification;
+    private final CustomerMapper customerMapper;
 
     public CustomerService(CustomerRepository customerRepository, 
             AddressRepository addressRepository, OrderRepository orderRepository,
-            CustomerSpecification customerSpecification) {
+            CustomerSpecification customerSpecification, CustomerMapper customerMapper) {
         this.customerRepository = customerRepository;
         this.addressRepository = addressRepository;
         this.orderRepository = orderRepository;
         this.customerSpecification = customerSpecification;
+        this.customerMapper = customerMapper;
     }
     
     // Obtener todos los clientes, de forma paginada y filtrada por email
@@ -114,7 +116,7 @@ public class CustomerService {
         }
 
         // Actualizar solo los campos proporcionados (no nulos)
-        UpdateUtils.merge(customer, existingCustomer);
+        customerMapper.updateCustomerFromEntity(customer, existingCustomer);
 
         return customerRepository.save(existingCustomer);
     }
