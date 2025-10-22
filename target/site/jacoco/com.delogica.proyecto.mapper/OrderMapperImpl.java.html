@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>OrderMapperImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyecto</a> &gt; <a href="index.source.html" class="el_package">com.delogica.proyecto.mapper</a> &gt; <span class="el_source">OrderMapperImpl.java</span></div><h1>OrderMapperImpl.java</h1><pre class="source lang-java linenums">package com.delogica.proyecto.mapper;
+
+import com.delogica.proyecto.domain.Address;
+import com.delogica.proyecto.domain.Customer;
+import com.delogica.proyecto.domain.Order;
+import com.delogica.proyecto.domain.OrderItem;
+import com.delogica.proyecto.dto.Order.OrderDto;
+import com.delogica.proyecto.dto.OrderItem.OrderItemDto;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.processing.Generated;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
+    date = &quot;2025-10-22T12:45:39+0200&quot;,
+    comments = &quot;version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)&quot;
+)
+@Component
+<span class="nc" id="L21">public class OrderMapperImpl implements OrderMapper {</span>
+
+    @Autowired
+    private OrderItemMapper orderItemMapper;
+
+    @Override
+    public OrderDto toOrderDto(Order order) {
+<span class="nc bnc" id="L28" title="All 2 branches missed.">        if ( order == null ) {</span>
+<span class="nc" id="L29">            return null;</span>
+        }
+
+<span class="nc" id="L32">        OrderDto.OrderDtoBuilder orderDto = OrderDto.builder();</span>
+
+<span class="nc" id="L34">        orderDto.customerId( orderCustomerId( order ) );</span>
+<span class="nc" id="L35">        orderDto.shippingAddressId( orderShippingAddressId( order ) );</span>
+<span class="nc" id="L36">        orderDto.id( order.getId() );</span>
+<span class="nc" id="L37">        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );</span>
+<span class="nc" id="L38">        orderDto.orderDate( order.getOrderDate() );</span>
+<span class="nc" id="L39">        orderDto.status( order.getStatus() );</span>
+<span class="nc" id="L40">        orderDto.total( order.getTotal() );</span>
+
+<span class="nc" id="L42">        return orderDto.build();</span>
+    }
+
+    private Long orderCustomerId(Order order) {
+<span class="nc bnc" id="L46" title="All 2 branches missed.">        if ( order == null ) {</span>
+<span class="nc" id="L47">            return null;</span>
+        }
+<span class="nc" id="L49">        Customer customer = order.getCustomer();</span>
+<span class="nc bnc" id="L50" title="All 2 branches missed.">        if ( customer == null ) {</span>
+<span class="nc" id="L51">            return null;</span>
+        }
+<span class="nc" id="L53">        Long id = customer.getId();</span>
+<span class="nc bnc" id="L54" title="All 2 branches missed.">        if ( id == null ) {</span>
+<span class="nc" id="L55">            return null;</span>
+        }
+<span class="nc" id="L57">        return id;</span>
+    }
+
+    private Long orderShippingAddressId(Order order) {
+<span class="nc bnc" id="L61" title="All 2 branches missed.">        if ( order == null ) {</span>
+<span class="nc" id="L62">            return null;</span>
+        }
+<span class="nc" id="L64">        Address shippingAddress = order.getShippingAddress();</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if ( shippingAddress == null ) {</span>
+<span class="nc" id="L66">            return null;</span>
+        }
+<span class="nc" id="L68">        Long id = shippingAddress.getId();</span>
+<span class="nc bnc" id="L69" title="All 2 branches missed.">        if ( id == null ) {</span>
+<span class="nc" id="L70">            return null;</span>
+        }
+<span class="nc" id="L72">        return id;</span>
+    }
+
+    protected List&lt;OrderItemDto&gt; orderItemListToOrderItemDtoList(List&lt;OrderItem&gt; list) {
+<span class="nc bnc" id="L76" title="All 2 branches missed.">        if ( list == null ) {</span>
+<span class="nc" id="L77">            return null;</span>
+        }
+
+<span class="nc" id="L80">        List&lt;OrderItemDto&gt; list1 = new ArrayList&lt;OrderItemDto&gt;( list.size() );</span>
+<span class="nc bnc" id="L81" title="All 2 branches missed.">        for ( OrderItem orderItem : list ) {</span>
+<span class="nc" id="L82">            list1.add( orderItemMapper.toOrderItemDto( orderItem ) );</span>
+        }
+
+<span class="nc" id="L85">        return list1;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

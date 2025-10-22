@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-22T10:35:33+0200",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
+    date = "2025-10-22T10:56:53+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)"
 )
 @Component
 public class AddressMapperImpl implements AddressMapper {
@@ -25,12 +25,12 @@ public class AddressMapperImpl implements AddressMapper {
         AddressDto addressDto = new AddressDto();
 
         addressDto.setDefaultAddress( address.isDefault() );
-        addressDto.setCity( address.getCity() );
-        addressDto.setCountry( address.getCountry() );
         addressDto.setId( address.getId() );
         addressDto.setLine1( address.getLine1() );
         addressDto.setLine2( address.getLine2() );
+        addressDto.setCity( address.getCity() );
         addressDto.setPostalCode( address.getPostalCode() );
+        addressDto.setCountry( address.getCountry() );
 
         return addressDto;
     }
@@ -44,11 +44,11 @@ public class AddressMapperImpl implements AddressMapper {
         Address.AddressBuilder address = Address.builder();
 
         address.isDefault( createDto.isDefaultAddress() );
-        address.city( createDto.getCity() );
-        address.country( createDto.getCountry() );
         address.line1( createDto.getLine1() );
         address.line2( createDto.getLine2() );
+        address.city( createDto.getCity() );
         address.postalCode( createDto.getPostalCode() );
+        address.country( createDto.getCountry() );
 
         return address.build();
     }

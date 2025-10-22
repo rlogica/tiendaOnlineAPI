@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyecto</a> &gt; <a href="index.source.html" class="el_package">com.delogica.proyecto.controller</a> &gt; <span class="el_source">CustomerController.java</span></div><h1>CustomerController.java</h1><pre class="source lang-java linenums">package com.delogica.proyecto.controller;
+
+// import java.util.ArrayList;
+// import java.util.List;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.delogica.proyecto.domain.Address;
+import com.delogica.proyecto.domain.Customer;
+import com.delogica.proyecto.dto.Address.AddressCreateDto;
+import com.delogica.proyecto.dto.Address.AddressDto;
+import com.delogica.proyecto.dto.Customer.CustomerCreateDto;
+import com.delogica.proyecto.dto.Customer.CustomerDto;
+import com.delogica.proyecto.dto.Customer.CustomerUpdateDto;
+import com.delogica.proyecto.mapper.AddressMapper;
+import com.delogica.proyecto.mapper.CustomerMapper;
+import com.delogica.proyecto.service.CustomerService;
+
+import jakarta.validation.Valid;
+
+
+
+
+@RestController
+@RequestMapping(&quot;${spring.basePath}/customers&quot;)
+public class CustomerController {
+
+    private final CustomerService customerService;
+    private final CustomerMapper customerMapper;
+    private final AddressMapper addressMapper;
+
+<span class="nc" id="L44">    public CustomerController(CustomerService customerService, CustomerMapper customerMapper, AddressMapper addressMapper){</span>
+<span class="nc" id="L45">        this.customerService = customerService;</span>
+<span class="nc" id="L46">        this.customerMapper = customerMapper;</span>
+<span class="nc" id="L47">        this.addressMapper = addressMapper;</span>
+<span class="nc" id="L48">    }</span>
+
+    //Obtener todos los customers, de forma paginada y filtrada
+    /**
+     * Endpoint para obtener clientes de forma paginada y filtrada.
+     * @param email Filtro opcional por email.
+     * @param pageable Parámetros de paginación inyectados por Spring.
+     * @return ResponseEntity con una página de CustomerDto.
+     */
+    @GetMapping
+    public ResponseEntity&lt;Page&lt;CustomerDto&gt;&gt; getCustomers(
+            @RequestParam(required = false) String email,
+            Pageable pageable) {
+        // Obtener la página de entidades Customer
+<span class="nc" id="L62">        Page&lt;Customer&gt; customerPage = customerService.findAll(email, pageable);</span>
+        // Convertir la Page&lt;Customer&gt; a una Page&lt;CustomerDto&gt;
+<span class="nc" id="L64">        Page&lt;CustomerDto&gt; customerDtoPage = customerPage.map(customerMapper::toCustomerDto);</span>
+<span class="nc" id="L65">        return new ResponseEntity&lt;&gt;(customerDtoPage, HttpStatus.OK);</span>
+    }
+
+    //Obtener customers por id
+    @GetMapping(&quot;/{customerId}&quot;)
+    public ResponseEntity&lt;CustomerDto&gt; getCustomerById(@PathVariable Long customerId) {
+<span class="nc" id="L71">        Customer customer = customerService.findById(customerId);</span>
+<span class="nc" id="L72">        CustomerDto customerDto = customerMapper.toCustomerDto(customer);</span>
+<span class="nc" id="L73">        return new ResponseEntity&lt;&gt;(customerDto, HttpStatus.OK);</span>
+    }
+    
+
+    //Crear customer 
+    @PostMapping
+    //! @Valid aplica las validaciones definidas en CustomerCreateDto
+    public ResponseEntity&lt;CustomerDto&gt; createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
+        // Mapear el DTO a las dos entidades por separado
+<span class="nc" id="L82">        Customer customer = customerMapper.toCustomer(customerCreateDto);</span>
+<span class="nc" id="L83">        Address address = addressMapper.toAddress(customerCreateDto.getAddress());</span>
+        
+        // Llamar al servicio con ambas entidades
+<span class="nc" id="L86">        Customer createdCustomer = customerService.createCustomer(customer, address);</span>
+        
+        // Mapear el resultado para la respuesta
+<span class="nc" id="L89">        CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);</span>
+<span class="nc" id="L90">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+    }
+
+       
+    //Crear dirección para un customer 
+    @PostMapping(&quot;/{customerId}/addresses&quot;)
+    public ResponseEntity&lt;AddressDto&gt; createAddress(
+            @PathVariable Long customerId,
+            @Valid @RequestBody AddressCreateDto addressCreateDto) {
+<span class="nc" id="L99">        Address newAddress = addressMapper.toAddress(addressCreateDto);</span>
+<span class="nc" id="L100">        Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);</span>
+<span class="nc" id="L101">        AddressDto responseDto = addressMapper.toAddressDto(savedAddress);</span>
+<span class="nc" id="L102">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+    }
+    
+
+    //Actualizar customer 
+    @PutMapping(&quot;/{customerId}&quot;)
+    public ResponseEntity&lt;CustomerDto&gt; updateCustomer
+            (@PathVariable Long customerId,
+            @Valid @RequestBody CustomerUpdateDto customerUpdateDto) {
+<span class="nc" id="L111">        Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);</span>
+<span class="nc" id="L112">        Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);</span>
+<span class="nc" id="L113">        CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);</span>
+
+<span class="nc" id="L115">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
+    }
+    
+
+    // Marcar dirección como predeterminada
+    @PutMapping(&quot;/{customerId}/addresses/{addressId}/default&quot;)
+    public ResponseEntity&lt;AddressDto&gt; setDefaultAddress(
+            @PathVariable Long customerId,
+            @PathVariable Long addressId) {
+        
+<span class="nc" id="L125">        Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);</span>
+
+<span class="nc" id="L127">        AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);</span>
+        
+<span class="nc" id="L129">        return new ResponseEntity&lt;&gt;(addressDto, HttpStatus.OK);</span>
+    }
+    
+
+    //Eliminar customer
+    @DeleteMapping(&quot;/{customerId}&quot;)
+    public ResponseEntity&lt;Void&gt; deleteCustomerById(@PathVariable Long customerId) {
+<span class="nc" id="L136">        customerService.deleteById(customerId);</span>
+<span class="nc" id="L137">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

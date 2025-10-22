@@ -3,11 +3,14 @@ package com.delogica.proyecto.dto.OrderItem;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Setter @Getter @NoArgsConstructor
+@AllArgsConstructor
+@Setter @Getter @NoArgsConstructor @Builder
 public class OrderItemCreateDto {
     @NotNull(message = "El ID del producto no puede ser nulo")
     @Positive(message = "El ID del producto debe ser un número positivo")

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AddressMapperImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyecto</a> &gt; <a href="index.source.html" class="el_package">com.delogica.proyecto.mapper</a> &gt; <span class="el_source">AddressMapperImpl.java</span></div><h1>AddressMapperImpl.java</h1><pre class="source lang-java linenums">package com.delogica.proyecto.mapper;
+
+import com.delogica.proyecto.domain.Address;
+import com.delogica.proyecto.dto.Address.AddressCreateDto;
+import com.delogica.proyecto.dto.Address.AddressDto;
+import java.util.ArrayList;
+import java.util.List;
+import javax.annotation.processing.Generated;
+import org.springframework.stereotype.Component;
+
+@Generated(
+    value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
+    date = &quot;2025-10-22T10:56:53+0200&quot;,
+    comments = &quot;version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)&quot;
+)
+@Component
+<span class="nc" id="L17">public class AddressMapperImpl implements AddressMapper {</span>
+
+    @Override
+    public AddressDto toAddressDto(Address address) {
+<span class="nc bnc" id="L21" title="All 2 branches missed.">        if ( address == null ) {</span>
+<span class="nc" id="L22">            return null;</span>
+        }
+
+<span class="nc" id="L25">        AddressDto addressDto = new AddressDto();</span>
+
+<span class="nc" id="L27">        addressDto.setDefaultAddress( address.isDefault() );</span>
+<span class="nc" id="L28">        addressDto.setId( address.getId() );</span>
+<span class="nc" id="L29">        addressDto.setLine1( address.getLine1() );</span>
+<span class="nc" id="L30">        addressDto.setLine2( address.getLine2() );</span>
+<span class="nc" id="L31">        addressDto.setCity( address.getCity() );</span>
+<span class="nc" id="L32">        addressDto.setPostalCode( address.getPostalCode() );</span>
+<span class="nc" id="L33">        addressDto.setCountry( address.getCountry() );</span>
+
+<span class="nc" id="L35">        return addressDto;</span>
+    }
+
+    @Override
+    public Address toAddress(AddressCreateDto createDto) {
+<span class="nc bnc" id="L40" title="All 2 branches missed.">        if ( createDto == null ) {</span>
+<span class="nc" id="L41">            return null;</span>
+        }
+
+<span class="nc" id="L44">        Address.AddressBuilder address = Address.builder();</span>
+
+<span class="nc" id="L46">        address.isDefault( createDto.isDefaultAddress() );</span>
+<span class="nc" id="L47">        address.line1( createDto.getLine1() );</span>
+<span class="nc" id="L48">        address.line2( createDto.getLine2() );</span>
+<span class="nc" id="L49">        address.city( createDto.getCity() );</span>
+<span class="nc" id="L50">        address.postalCode( createDto.getPostalCode() );</span>
+<span class="nc" id="L51">        address.country( createDto.getCountry() );</span>
+
+<span class="nc" id="L53">        return address.build();</span>
+    }
+
+    @Override
+    public List&lt;AddressDto&gt; toAddressDtoList(List&lt;Address&gt; addresses) {
+<span class="nc bnc" id="L58" title="All 2 branches missed.">        if ( addresses == null ) {</span>
+<span class="nc" id="L59">            return null;</span>
+        }
+
+<span class="nc" id="L62">        List&lt;AddressDto&gt; list = new ArrayList&lt;AddressDto&gt;( addresses.size() );</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">        for ( Address address : addresses ) {</span>
+<span class="nc" id="L64">            list.add( toAddressDto( address ) );</span>
+<span class="nc" id="L65">        }</span>
+
+<span class="nc" id="L67">        return list;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

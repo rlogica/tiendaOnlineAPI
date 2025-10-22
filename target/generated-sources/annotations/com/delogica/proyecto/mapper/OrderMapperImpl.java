@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-22T09:32:20+0200",
+    date = "2025-10-22T12:45:39+0200",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
 )
 @Component
@@ -29,17 +29,17 @@ public class OrderMapperImpl implements OrderMapper {
             return null;
         }
 
-        OrderDto orderDto = new OrderDto();
+        OrderDto.OrderDtoBuilder orderDto = OrderDto.builder();
 
-        orderDto.setCustomerId( orderCustomerId( order ) );
-        orderDto.setShippingAddressId( orderShippingAddressId( order ) );
-        orderDto.setId( order.getId() );
-        orderDto.setItems( orderItemListToOrderItemDtoList( order.getItems() ) );
-        orderDto.setOrderDate( order.getOrderDate() );
-        orderDto.setStatus( order.getStatus() );
-        orderDto.setTotal( order.getTotal() );
+        orderDto.customerId( orderCustomerId( order ) );
+        orderDto.shippingAddressId( orderShippingAddressId( order ) );
+        orderDto.id( order.getId() );
+        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );
+        orderDto.orderDate( order.getOrderDate() );
+        orderDto.status( order.getStatus() );
+        orderDto.total( order.getTotal() );
 
-        return orderDto;
+        return orderDto.build();
     }
 
     private Long orderCustomerId(Order order) {
