@@ -4,15 +4,13 @@ import com.delogica.proyecto.domain.Customer;
 import com.delogica.proyecto.dto.Customer.CustomerCreateDto;
 import com.delogica.proyecto.dto.Customer.CustomerDto;
 import com.delogica.proyecto.dto.Customer.CustomerUpdateDto;
-import java.util.ArrayList;
-import java.util.List;
 import javax.annotation.processing.Generated;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-22T10:32:35+0200",
+    date = "2025-10-22T10:35:33+0200",
     comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
 )
 @Component
@@ -85,19 +83,5 @@ public class CustomerMapperImpl implements CustomerMapper {
         if ( source.getPhone() != null ) {
             target.setPhone( source.getPhone() );
         }
-    }
-
-    @Override
-    public List<CustomerDto> toCustomerDtoList(List<Customer> customers) {
-        if ( customers == null ) {
-            return null;
-        }
-
-        List<CustomerDto> list = new ArrayList<CustomerDto>( customers.size() );
-        for ( Customer customer : customers ) {
-            list.add( toCustomerDto( customer ) );
-        }
-
-        return list;
     }
 }

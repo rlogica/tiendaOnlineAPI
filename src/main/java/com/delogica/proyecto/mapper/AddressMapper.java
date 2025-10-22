@@ -18,6 +18,8 @@ public interface AddressMapper {
     AddressDto toAddressDto(Address address);
     
     @Mapping(source = "defaultAddress", target = "isDefault")
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "customer", ignore = true)
     Address toAddress(AddressCreateDto createDto);
 
     List<AddressDto> toAddressDtoList(List<Address> addresses);

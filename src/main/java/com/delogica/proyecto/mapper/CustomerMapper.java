@@ -1,7 +1,5 @@
 package com.delogica.proyecto.mapper;
 
-import java.util.List;
-
 import org.mapstruct.BeanMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -42,6 +40,4 @@ public interface CustomerMapper {
         @Mapping(target = "createdAt", ignore = true)
         @Mapping(target = "updatedAt", ignore = true)
         void updateCustomerFromEntity(Customer source, @MappingTarget Customer target);
-
-        List<CustomerDto> toCustomerDtoList(List<Customer> customers);
 }
