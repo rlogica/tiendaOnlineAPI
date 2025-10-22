@@ -39,7 +39,7 @@ public class ProductService {
         // findById devuelve un Optional<Product>
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
         return productRepository.findById(id).orElseThrow(
-            () -> new ResourceNotFoundException("Product not found with id: " + id)
+            () -> new ResourceNotFoundException("Producto no encontrado con id: " + id)
         );
     }
 

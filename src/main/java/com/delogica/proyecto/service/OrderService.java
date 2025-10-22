@@ -1,11 +1,16 @@
 package com.delogica.proyecto.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable; 
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.delogica.proyecto.domain.Address;
 import com.delogica.proyecto.domain.Customer;
@@ -17,21 +22,38 @@ import com.delogica.proyecto.dto.Order.OrderCreateDto;
 import com.delogica.proyecto.dto.OrderItem.OrderItemCreateDto;
 import com.delogica.proyecto.exception.BusinessRuleException;
 import com.delogica.proyecto.repository.OrderRepository;
+import com.delogica.proyecto.repository.Specification.OrderSpecification;
 
-import jakarta.transaction.Transactional;
 
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
     private final CustomerService customerService;
     private final ProductService productService;
+    private final OrderSpecification orderSpecification;
 
     public OrderService(OrderRepository orderRepository, CustomerService customerService,
-            ProductService productService) {
+            ProductService productService, OrderSpecification orderSpecification) {
         this.orderRepository = orderRepository;
         this.customerService = customerService;
         this.productService = productService;
+        this.orderSpecification = orderSpecification;
     }
+
+    
+     // Obtener todos los pedidos aplicando filtros dinámicos y paginación.
+    @Transactional(readOnly = true)
+    public Page<Order> findAll(Long customerId, LocalDateTime fromDate, LocalDateTime toDate, OrderStatus status, Pageable pageable) {
+        Specification<Order> spec = orderSpecification.findByCriteria(customerId, fromDate, toDate, status);
+        return orderRepository.findAll(spec, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public Order findById(Long id) {
+        return orderRepository.findById(id).orElseThrow(
+            () -> new BusinessRuleException("Pedido no encontrado con id: " + id)
+        );
+    }   
 
     // Crea un nuevo pedido, validando todas las reglas de negocio.
     @Transactional
@@ -77,6 +99,8 @@ public class OrderService {
         order.setShippingAddress(shippingAddress);
         order.setStatus(OrderStatus.CREATED);
 
+        order.setOrderDate(LocalDateTime.now()); // Establecer la fecha y hora actuales
+
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         for (OrderItemCreateDto itemDto : createDto.getItems()) {
@@ -105,4 +129,68 @@ public class OrderService {
         return orderRepository.save(order);
     }
     
+    // Actualiza el estado de un pedido, validando las transiciones de estado permitidas.
+    @Transactional
+    public Order updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        Order order = findById(orderId);
+        OrderStatus currentStatus = order.getStatus();
+
+        // Validar la transición de estado
+        checkValidTransition(currentStatus, newStatus);
+
+        // Devolver stock si se cancela
+        // Solo se devuelve stock si se cancela desde un estado donde el stock ya estaba descontado
+        if (newStatus == OrderStatus.CANCELLED && (currentStatus == OrderStatus.CREATED || currentStatus == OrderStatus.PAID)) {
+            restoreStock(order);
+        }
+
+        // Aplicar el nuevo estado
+        order.setStatus(newStatus);
+        
+        return orderRepository.save(order);
+    }
+
+    /**
+     * Valida si una transición de estado es permitida según las reglas de negocio.
+     * Reglas: CREATED -> PAID o CANCELLED
+     * PAID -> SHIPPED o CANCELLED
+     * SHIPPED/CANCELLED -> (ninguno, son estados finales)
+     */
+    private void checkValidTransition(OrderStatus current, OrderStatus next) {
+        if (current == next) {
+            return; // No hay cambio, es válido
+        }
+
+        switch (current) {
+            case CREATED -> {
+                if (next == OrderStatus.PAID || next == OrderStatus.CANCELLED) {
+                    return; // Transición válida
+                }
+            }
+            case PAID -> {
+                // Solo se puede cancelar si no se ha enviado
+                // Si está en PAID, no se ha enviado
+                if (next == OrderStatus.SHIPPED || next == OrderStatus.CANCELLED) {
+                    return; // Transición válida
+                }
+            }
+            case SHIPPED, CANCELLED -> // Son estados finales, no se puede salir de ellos
+                throw new BusinessRuleException("No se puede cambiar el estado de un pedido que ya está " + current);
+        }
+
+        // Si llegamos aquí, la transición no está permitida
+        throw new BusinessRuleException("Transición de estado no válida de " + current + " a " + next);
+    }
+
+    /**
+     * Devuelve el stock de los productos al inventario cuando un pedido se cancela.
+     */
+    private void restoreStock(Order order) {
+        for (OrderItem item : order.getItems()) {
+            Product product = item.getProduct();
+            // JPA detectará el cambio en la entidad 'product' gestionada
+            // y la actualizará en la base de datos al final de la transacción.
+            product.setStock(product.getStock() + item.getQuantity());
+        }
+    }
 }

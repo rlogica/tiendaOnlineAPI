@@ -48,7 +48,7 @@ public class ProductController {
         return new ResponseEntity<>(productDtoPage, HttpStatus.OK);
     }
 
-    // Obtener producto by id
+    // Obtener producto por id
     @GetMapping("{productId}")
     public ResponseEntity<ProductDto> getProductById(@PathVariable Long productId) {
         Product product = productService.getProductById(productId);
