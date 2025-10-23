@@ -129,7 +129,7 @@ public class CustomerService {
         Address addressToSetDefault = customer.getAddresses().stream()
                 .filter(address -> address.getId().equals(addressId))
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("Address not found with id: " + addressId + " for customer id: " + customerId));
+                .orElseThrow(() -> new ResourceNotFoundException("Dirección no encontrada con id: " + addressId + " para cliente id: " + customerId));
 
         // Desmarcar la dirección que actualmente es la predeterminada
         customer.getAddresses().stream()
@@ -147,17 +147,14 @@ public class CustomerService {
     @Transactional
     public void deleteById(Long customerId) {
         Customer customer = findById(customerId); // Esto ya lanza Not Found si no existe.
-        
-        // Definir los estados de los pedidos que bloquean el borrado.
-         List<OrderStatus> activeStatuses = List.of(OrderStatus.CREATED, OrderStatus.PAID);
-        
-         //! Verificar si el cliente tiene pedidos asociados
-        if (orderRepository.existsByCustomerIdAndStatusIn(customerId, activeStatuses)) {
-            // Si existen pedidos, se lanza una excepción y la transacción se detiene.
-            throw new BusinessRuleException("No se puede eliminar el cliente con id " 
-                + customerId + " porque tiene pedidos activos (en estado CREADO o PAGADO).");
-        }
 
+        // Verificar si el cliente tiene CUALQUIER pedido asociado, no solo activos.
+         if (orderRepository.existsByCustomerId(customerId)) {
+            // Si existen pedidos (de cualquier estado), no se puede borrar el cliente
+            // porque la cascada fallaría al intentar borrar la dirección.
+            throw new BusinessRuleException("No se puede eliminar el cliente con id " 
+                + customerId + " porque tiene pedidos asociados.");
+        }
         //Si la verificación pasa, se procede con el borrado.
         customerRepository.delete(customer);
     }

@@ -1,11 +1,16 @@
 package com.delogica.proyecto.controller;
 
-import com.delogica.proyecto.domain.*;
-import com.delogica.proyecto.dto.Order.OrderCreateDto;
-import com.delogica.proyecto.dto.OrderItem.OrderItemCreateDto;
-import com.delogica.proyecto.dto.Order.OrderStatusUpdateDto;
-import com.delogica.proyecto.repository.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.is;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,29 +20,32 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.DynamicPropertyRegistry;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-// --- NUEVOS IMPORTS ---
-import static org.hamcrest.Matchers.allOf;
-import static org.hamcrest.Matchers.hasEntry;
-import static org.hamcrest.Matchers.hasItem;
+import com.delogica.proyecto.domain.Address;
+import com.delogica.proyecto.domain.Customer;
+import com.delogica.proyecto.domain.Order;
+import com.delogica.proyecto.domain.OrderItem;
+import com.delogica.proyecto.domain.OrderStatus;
+import com.delogica.proyecto.domain.Product;
+import com.delogica.proyecto.dto.Order.OrderCreateDto;
+import com.delogica.proyecto.dto.Order.OrderStatusUpdateDto;
+import com.delogica.proyecto.dto.OrderItem.OrderItemCreateDto;
+import com.delogica.proyecto.repository.AddressRepository;
+import com.delogica.proyecto.repository.CustomerRepository;
+import com.delogica.proyecto.repository.OrderItemRepository;
+import com.delogica.proyecto.repository.OrderRepository;
+import com.delogica.proyecto.repository.ProductRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Pruebas de integración para OrderController.
@@ -214,6 +222,33 @@ class OrderControllerIT {
                 .andExpect(jsonPath("$.message", containsString("Stock insuficiente")));
     }
 
+     @Test
+    @DisplayName("Debería fallar al crear pedido con un producto inactivo")
+    void testCreateOrder_Fails_OnInactiveProduct() throws Exception {
+        // 1. Arrange
+        Customer customer = customerRepository.save(Customer.builder().fullName("Test Customer").email("test@customer.com").build());
+        Address address = addressRepository.save(Address.builder().customer(customer).line1("Street 123").city("City").postalCode("12345").country("Country").isDefault(true).build());
+        // Crear un producto INACTIVO
+        Product inactiveProduct = productRepository.save(Product.builder().sku("P-INACTIVE").name("Inactive Product").price(new BigDecimal("5.00")).stock(100).active(false).build()); // active = false
+
+        OrderItemCreateDto itemDto = new OrderItemCreateDto();
+        itemDto.setProductId(inactiveProduct.getId());
+        itemDto.setQuantity(1); // Pide 1 (hay stock, pero está inactivo)
+
+        OrderCreateDto createDto = new OrderCreateDto();
+        createDto.setCustomerId(customer.getId());
+        createDto.setShippingAddressId(address.getId());
+        createDto.setItems(List.of(itemDto));
+
+        // 2. Act & 3. Assert
+        mockMvc.perform(post("/api/orders")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(createDto)))
+                .andExpect(status().isConflict()) // 409 Conflict
+                .andExpect(jsonPath("$.code", is("BUSINESS_RULE_VIOLATION")))
+                .andExpect(jsonPath("$.message", containsString("no está activo y no se puede comprar"))); // Mensaje específico del OrderService
+    }
+
     @Test
     @DisplayName("Debería fallar al cambiar estado con una transición inválida")
     void testUpdateOrderStatus_Fails_OnInvalidTransition() throws Exception {
@@ -288,7 +323,7 @@ class OrderControllerIT {
     @DisplayName("Debería listar pedidos filtrados por cliente y estado")
     void testGetOrders_WithFilters_Success() throws Exception {
         // 1. Arrange: Crear datos de prueba
-      Customer customer1 = customerRepository.save(Customer.builder().fullName("Customer 1").email("c1@c.com").build());
+        Customer customer1 = customerRepository.save(Customer.builder().fullName("Customer 1").email("c1@c.com").build());
         Customer customer2 = customerRepository.save(Customer.builder().fullName("Customer 2").email("c2@c.com").build());
         Address address1 = addressRepository.save(Address.builder().customer(customer1).line1("Street 1").city("City").postalCode("12345").country("Country").isDefault(true).build());
         Address address2 = addressRepository.save(Address.builder().customer(customer2).line1("Street 2").city("City").postalCode("54321").country("Country").isDefault(true).build());

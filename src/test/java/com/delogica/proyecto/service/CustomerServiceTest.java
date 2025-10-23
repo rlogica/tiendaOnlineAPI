@@ -9,6 +9,7 @@ import com.delogica.proyecto.repository.AddressRepository;
 import com.delogica.proyecto.repository.CustomerRepository;
 import com.delogica.proyecto.repository.OrderRepository;
 import com.delogica.proyecto.repository.Specification.CustomerSpecification;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,15 +23,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -72,6 +72,34 @@ class CustomerServiceTest {
         // --- 3. Assert ---
         assertThat(result).isNotNull();
         assertThat(result.getTotalElements()).isEqualTo(1);
+    }
+
+    // --- Tests para findById ---
+    @Test
+    @DisplayName("Debería devolver cliente si existe")
+    void findById_ShouldReturnCustomer_WhenExists() {
+        // Arrange
+        Customer customer = new Customer();
+        customer.setId(1L);
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        // Act
+        Customer result = customerService.findById(1L);
+
+        // Assert
+        assertThat(result).isEqualTo(customer);
+    }
+
+    @Test
+    @DisplayName("Debería lanzar ResourceNotFoundException si cliente no existe")
+    void findById_ShouldThrowException_WhenNotExists() {
+        // Arrange
+        when(customerRepository.findById(1L)).thenReturn(Optional.empty());
+
+        // Act & Assert
+        assertThatThrownBy(() -> customerService.findById(1L))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Cliente no encontrado con id: 1");
     }
 
     @Test
@@ -117,6 +145,7 @@ class CustomerServiceTest {
         verify(addressRepository, never()).save(any());
     }
     
+    // --- Tests para updateCustomer ---
     @Test
     @DisplayName("Debería actualizar un cliente exitosamente")
     void updateCustomer_Success() {
@@ -164,44 +193,47 @@ class CustomerServiceTest {
         verify(customerRepository, never()).save(any());
     }
     
+    // --- Tests para deleteById ---
     @Test
-    @DisplayName("Debería eliminar un cliente que no tiene pedidos activos")
-    void deleteCustomerById_Success_WhenNoActiveOrders() {
+    @DisplayName("Debería eliminar un cliente que NO tiene pedidos") // Nombre actualizado
+    void deleteById_Success_WhenNoOrdersExist() { // Nombre actualizado
         // --- 1. Arrange ---
         Customer customer = new Customer();
         customer.setId(1L);
-        
+
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        // Simular que no hay pedidos activos (CREATED o PAID)
-        when(orderRepository.existsByCustomerIdAndStatusIn(eq(1L), anyList())).thenReturn(false);
-        
+        // --- CORRECCIÓN: Simular que NO hay NINGÚN pedido ---
+        when(orderRepository.existsByCustomerId(1L)).thenReturn(false);
+
         // --- 2. Act ---
         customerService.deleteById(1L);
-        
+
         // --- 3. Assert ---
         // Verificar que se llamó al método delete
         verify(customerRepository, times(1)).delete(customer);
     }
     
     @Test
-    @DisplayName("Debería lanzar excepción al eliminar cliente si tiene pedidos activos")
-    void deleteCustomerById_ShouldThrowException_WhenActiveOrdersExist() {
+    @DisplayName("Debería lanzar excepción al eliminar cliente si tiene CUALQUIER pedido") // Nombre actualizado
+    void deleteById_ShouldThrowException_WhenAnyOrderExists() { // Nombre actualizado
         // --- 1. Arrange ---
         Customer customer = new Customer();
         customer.setId(1L);
-        
+
         when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
-        // Simular que SÍ hay pedidos activos
-        when(orderRepository.existsByCustomerIdAndStatusIn(eq(1L), anyList())).thenReturn(true);
-        
+        // --- CORRECCIÓN: Simular que SÍ hay algún pedido (no importa el estado) ---
+        when(orderRepository.existsByCustomerId(1L)).thenReturn(true);
+
         // --- 2. Act & 3. Assert ---
         assertThatThrownBy(() -> customerService.deleteById(1L))
-            .isInstanceOf(BusinessRuleException.class)
-            .hasMessageContaining("porque tiene pedidos activos");
-            
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessageContaining("porque tiene pedidos asociados");
+
+        // Verificar que NUNCA se llamó al método delete
         verify(customerRepository, never()).delete(any(Customer.class));
     }
 
+    // --- Tests para findAddressByIdAndCustomer ---
     @Test
     @DisplayName("Debería validar exitosamente si la dirección pertenece al cliente")
     void checkAddressBelongsToCustomer_Success() {
@@ -269,5 +301,47 @@ class CustomerServiceTest {
         assertThat(newAddress.isDefault()).isTrue(); // La nueva es true
         assertThat(newAddress.getCustomer()).isEqualTo(customer); // Se asignó el cliente
         verify(addressRepository, times(1)).save(newAddress);
+    }
+
+    // --- Tests para setDefaultAddress ---
+    @Test
+    @DisplayName("Debería marcar una dirección como predeterminada")
+    void setDefaultAddress_Success() {
+         // --- 1. Arrange ---
+        Customer customer = new Customer();
+        customer.setId(1L);
+        Address oldDefault = Address.builder().id(10L).customer(customer).isDefault(true).build();
+        Address addressToSet = Address.builder().id(11L).customer(customer).isDefault(false).build();
+        customer.setAddresses(new java.util.ArrayList<>(List.of(oldDefault, addressToSet)));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+        when(addressRepository.save(addressToSet)).thenReturn(addressToSet); // Simular guardado
+
+        // --- 2. Act ---
+        Address result = customerService.setDefaultAddress(1L, 11L);
+
+        // --- 3. Assert ---
+        assertThat(result).isEqualTo(addressToSet);
+        assertThat(oldDefault.isDefault()).isFalse(); // Antigua desmarcada
+        assertThat(addressToSet.isDefault()).isTrue(); // Nueva marcada
+        verify(addressRepository).save(addressToSet);
+    }
+
+    @Test
+    @DisplayName("Debería lanzar excepción si la dirección no existe al intentar marcarla como predeterminada")
+    void setDefaultAddress_ShouldThrowException_WhenAddressNotFound() {
+         // --- 1. Arrange ---
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setAddresses(Collections.emptyList()); // No tiene direcciones
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(customer));
+
+        // --- 2. Act & 3. Assert ---
+        assertThatThrownBy(() -> customerService.setDefaultAddress(1L, 99L)) // ID de dirección inexistente
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Dirección no encontrada con id: 99");
+
+        verify(addressRepository, never()).save(any());
     }
 }

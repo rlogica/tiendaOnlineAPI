@@ -28,97 +28,97 @@ public class CustomerService {
     private final CustomerSpecification customerSpecification;
     private final CustomerMapper customerMapper;
 
-<span class="nc" id="L31">    public CustomerService(CustomerRepository customerRepository, </span>
+    public CustomerService(CustomerRepository customerRepository, 
             AddressRepository addressRepository, OrderRepository orderRepository,
-            CustomerSpecification customerSpecification, CustomerMapper customerMapper) {
-<span class="nc" id="L34">        this.customerRepository = customerRepository;</span>
-<span class="nc" id="L35">        this.addressRepository = addressRepository;</span>
-<span class="nc" id="L36">        this.orderRepository = orderRepository;</span>
-<span class="nc" id="L37">        this.customerSpecification = customerSpecification;</span>
-<span class="nc" id="L38">        this.customerMapper = customerMapper;</span>
-<span class="nc" id="L39">    }</span>
+<span class="fc" id="L33">            CustomerSpecification customerSpecification, CustomerMapper customerMapper) {</span>
+<span class="fc" id="L34">        this.customerRepository = customerRepository;</span>
+<span class="fc" id="L35">        this.addressRepository = addressRepository;</span>
+<span class="fc" id="L36">        this.orderRepository = orderRepository;</span>
+<span class="fc" id="L37">        this.customerSpecification = customerSpecification;</span>
+<span class="fc" id="L38">        this.customerMapper = customerMapper;</span>
+<span class="fc" id="L39">    }</span>
     
     // Obtener todos los clientes, de forma paginada y filtrada por email
     @Transactional(readOnly = true) 
     public Page&lt;Customer&gt; findAll(String email, Pageable pageable) {
-<span class="nc" id="L44">        Specification&lt;Customer&gt; spec = customerSpecification.findByCriteria(email);</span>
-<span class="nc" id="L45">        return customerRepository.findAll(spec, pageable);</span>
+<span class="fc" id="L44">        Specification&lt;Customer&gt; spec = customerSpecification.findByCriteria(email);</span>
+<span class="fc" id="L45">        return customerRepository.findAll(spec, pageable);</span>
     }
 
     @Transactional(readOnly = true)
     public Customer findById(Long id) {
         // findById devuelve un Optional&lt;Customer&gt;
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
-<span class="nc" id="L52">        return customerRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Cliente no encontrado con id: &quot; + id));</span>
+<span class="pc" id="L52">        return customerRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Cliente no encontrado con id: &quot; + id));</span>
     }
 
     // Verificar si una dirección pertenece a un cliente
     @Transactional(readOnly = true)
     public Address findAddressByIdAndCustomer(Long customerId, Long addressId) {
-<span class="nc" id="L58">        return addressRepository.findByIdAndCustomerId(addressId, customerId)</span>
-<span class="nc" id="L59">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Dirección con id: &quot; + addressId + &quot; no pertenece al cliente con id: &quot; + customerId));</span>
+<span class="fc" id="L58">        return addressRepository.findByIdAndCustomerId(addressId, customerId)</span>
+<span class="fc" id="L59">            .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Dirección con id: &quot; + addressId + &quot; no pertenece al cliente con id: &quot; + customerId));</span>
     }
 
     @Transactional // Para operaciones de escritura en la base de datos
     public Customer createCustomer(Customer customer, Address firstAddress) {
         //Validar que el email no exista ya en la base de datos
-<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (customerRepository.existsByEmail(customer.getEmail())) {</span>
-<span class="nc" id="L66">            throw new BusinessRuleException(&quot;El email ya está registrado: &quot; + customer.getEmail());</span>
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        if (customerRepository.existsByEmail(customer.getEmail())) {</span>
+<span class="fc" id="L66">            throw new BusinessRuleException(&quot;El email ya está registrado: &quot; + customer.getEmail());</span>
         }
 
         // Guardar el cliente para que obtenga un ID
-<span class="nc" id="L70">        Customer savedCustomer = customerRepository.save(customer);</span>
+<span class="fc" id="L70">        Customer savedCustomer = customerRepository.save(customer);</span>
 
         // Establecer que la primera dirección SIEMPRE es la predeterminada
-<span class="nc" id="L73">        firstAddress.setDefault(true);</span>
+<span class="fc" id="L73">        firstAddress.setDefault(true);</span>
         
         // Establecer la relación bidireccional
-<span class="nc" id="L76">        firstAddress.setCustomer(savedCustomer);</span>
-<span class="nc" id="L77">        savedCustomer.getAddresses().add(firstAddress);</span>
+<span class="fc" id="L76">        firstAddress.setCustomer(savedCustomer);</span>
+<span class="fc" id="L77">        savedCustomer.getAddresses().add(firstAddress);</span>
         
         // Guardar la dirección
-<span class="nc" id="L80">        addressRepository.save(firstAddress);</span>
+<span class="fc" id="L80">        addressRepository.save(firstAddress);</span>
 
-<span class="nc" id="L82">        return savedCustomer;</span>
+<span class="fc" id="L82">        return savedCustomer;</span>
     }
 
     // Añade una nueva dirección a un cliente existente.
     @Transactional
     public Address addAddressToCustomer(Long customerId, Address newAddress) {
         // Buscar el cliente. Si no existe, getCustomerById lanzará ResourceNotFoundException
-<span class="nc" id="L89">        Customer customer = findById(customerId);</span>
+<span class="fc" id="L89">        Customer customer = findById(customerId);</span>
 
         // Si la nueva dirección es la por defecto, desmarcar cualquier otra que lo fuera previamente.
-<span class="nc bnc" id="L92" title="All 2 branches missed.">        if (newAddress.isDefault()) {</span>
-<span class="nc" id="L93">            customer.getAddresses().stream()</span>
-<span class="nc" id="L94">                    .filter(Address::isDefault)</span>
-<span class="nc" id="L95">                    .findFirst()</span>
-<span class="nc" id="L96">                    .ifPresent(oldDefault -&gt; oldDefault.setDefault(false));</span>
+<span class="pc bpc" id="L92" title="1 of 2 branches missed.">        if (newAddress.isDefault()) {</span>
+<span class="fc" id="L93">            customer.getAddresses().stream()</span>
+<span class="fc" id="L94">                    .filter(Address::isDefault)</span>
+<span class="fc" id="L95">                    .findFirst()</span>
+<span class="fc" id="L96">                    .ifPresent(oldDefault -&gt; oldDefault.setDefault(false));</span>
         }
 
         // Establecer la relación bidireccional
-<span class="nc" id="L100">        newAddress.setCustomer(customer);</span>
-<span class="nc" id="L101">        customer.getAddresses().add(newAddress);</span>
+<span class="fc" id="L100">        newAddress.setCustomer(customer);</span>
+<span class="fc" id="L101">        customer.getAddresses().add(newAddress);</span>
 
         // Guardar la nueva dirección. Gracias a la cascada, también se actualizaría el cliente.
-<span class="nc" id="L104">        return addressRepository.save(newAddress);</span>
+<span class="fc" id="L104">        return addressRepository.save(newAddress);</span>
     }
 
     //Actualiza un cliente existente
     @Transactional
     public Customer updateCustomer(Long id, Customer customer) {
         // Obtener el cliente a actualizar
-<span class="nc" id="L111">        Customer existingCustomer = findById(id);</span>
+<span class="fc" id="L111">        Customer existingCustomer = findById(id);</span>
 
         // Validar que el nuevo email no esté en uso por otro cliente
-<span class="nc bnc" id="L114" title="All 2 branches missed.">        if (customerRepository.existsByEmail(customer.getEmail())) {</span>
-<span class="nc" id="L115">            throw new BusinessRuleException(&quot;El email ya está registrado: &quot; + customer.getEmail());</span>
+<span class="fc bfc" id="L114" title="All 2 branches covered.">        if (customerRepository.existsByEmail(customer.getEmail())) {</span>
+<span class="fc" id="L115">            throw new BusinessRuleException(&quot;El email ya está registrado: &quot; + customer.getEmail());</span>
         }
 
         // Actualizar solo los campos proporcionados (no nulos)
-<span class="nc" id="L119">        customerMapper.updateCustomerFromEntity(customer, existingCustomer);</span>
+<span class="fc" id="L119">        customerMapper.updateCustomerFromEntity(customer, existingCustomer);</span>
 
-<span class="nc" id="L121">        return customerRepository.save(existingCustomer);</span>
+<span class="fc" id="L121">        return customerRepository.save(existingCustomer);</span>
     }
 
     // Marca una dirección como predeterminada para un cliente
@@ -146,20 +146,20 @@ public class CustomerService {
     // Elimina un cliente por su ID
     @Transactional
     public void deleteById(Long customerId) {
-<span class="nc" id="L149">        Customer customer = findById(customerId); // Esto ya lanza Not Found si no existe.</span>
+<span class="fc" id="L149">        Customer customer = findById(customerId); // Esto ya lanza Not Found si no existe.</span>
         
         // Definir los estados de los pedidos que bloquean el borrado.
-<span class="nc" id="L152">         List&lt;OrderStatus&gt; activeStatuses = List.of(OrderStatus.CREATED, OrderStatus.PAID);</span>
+<span class="fc" id="L152">         List&lt;OrderStatus&gt; activeStatuses = List.of(OrderStatus.CREATED, OrderStatus.PAID);</span>
         
          //! Verificar si el cliente tiene pedidos asociados
-<span class="nc bnc" id="L155" title="All 2 branches missed.">        if (orderRepository.existsByCustomerIdAndStatusIn(customerId, activeStatuses)) {</span>
+<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (orderRepository.existsByCustomerIdAndStatusIn(customerId, activeStatuses)) {</span>
             // Si existen pedidos, se lanza una excepción y la transacción se detiene.
-<span class="nc" id="L157">            throw new BusinessRuleException(&quot;No se puede eliminar el cliente con id &quot; </span>
-<span class="nc" id="L158">                + customerId + &quot; porque tiene pedidos activos (en estado CREADO o PAGADO).&quot;);</span>
+<span class="fc" id="L157">            throw new BusinessRuleException(&quot;No se puede eliminar el cliente con id &quot; </span>
+                + customerId + &quot; porque tiene pedidos activos (en estado CREADO o PAGADO).&quot;);
         }
 
         //Si la verificación pasa, se procede con el borrado.
-<span class="nc" id="L162">        customerRepository.delete(customer);</span>
-<span class="nc" id="L163">    }</span>
+<span class="fc" id="L162">        customerRepository.delete(customer);</span>
+<span class="fc" id="L163">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
