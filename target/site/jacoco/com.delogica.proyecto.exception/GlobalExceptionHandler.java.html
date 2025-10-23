@@ -54,7 +54,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
             BusinessRuleException ex, WebRequest request) {
 
 <span class="nc" id="L56">        ApiError apiError = createApiError(HttpStatus.CONFLICT, request);</span>
-<span class="nc" id="L57">        apiError.setCode(&quot;CONFLICT&quot;);</span>
+<span class="nc" id="L57">        apiError.setCode(&quot;BUSINESS_RULE_VIOLATION&quot;);</span>
 <span class="nc" id="L58">        apiError.setMessage(ex.getMessage());</span>
 
 <span class="nc" id="L60">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.CONFLICT);</span>
@@ -103,8 +103,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 <span class="nc" id="L103">        apiError.setStatus(status.value());</span>
 <span class="nc" id="L104">        apiError.setError(status.getReasonPhrase());</span>
         // Extrae la ruta de la petición actual
-<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (request instanceof ServletWebRequest) {</span>
-<span class="nc" id="L107">            apiError.setPath(((ServletWebRequest) request).getRequest().getRequestURI());</span>
+<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (request instanceof ServletWebRequest servletWebRequest) {</span>
+<span class="nc" id="L107">            apiError.setPath(servletWebRequest.getRequest().getRequestURI());</span>
         }
 <span class="nc" id="L109">        return apiError;</span>
     }

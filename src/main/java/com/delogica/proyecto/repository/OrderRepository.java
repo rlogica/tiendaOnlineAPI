@@ -17,4 +17,5 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
     // Comprueba si existen pedidos para un cliente específico,
     // teniendo en cuenta ciertos estados de pedido.
     boolean existsByCustomerIdAndStatusIn(Long customerId, List<OrderStatus> statuses);
+
 }

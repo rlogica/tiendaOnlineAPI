@@ -1,11 +1,13 @@
 com\delogica\proyecto\domain\OrderStatus.class
 com\delogica\proyecto\repository\Specification\CustomerSpecification.class
 com\delogica\proyecto\mapper\CustomerMapperImpl.class
+com\delogica\proyecto\dto\Order\OrderCreateDto$OrderCreateDtoBuilder.class
 com\delogica\proyecto\repository\AddressRepository.class
 com\delogica\proyecto\domain\Order$OrderBuilder.class
 com\delogica\proyecto\dto\Product\ProductUpdateDto.class
 com\delogica\proyecto\controller\CustomerController.class
 com\delogica\proyecto\mapper\OrderMapperImpl.class
+com\delogica\proyecto\repository\OrderItemRepository.class
 com\delogica\proyecto\dto\Product\ProductDto.class
 com\delogica\proyecto\dto\Product\ProductCreateDto.class
 com\delogica\proyecto\dto\Address\AddressDto.class
@@ -32,6 +34,7 @@ com\delogica\proyecto\repository\ProductRepository.class
 com\delogica\proyecto\service\OrderService$1.class
 com\delogica\proyecto\dto\OrderItem\OrderItemCreateDto.class
 com\delogica\proyecto\mapper\AddressMapper.class
+com\delogica\proyecto\dto\Order\OrderDto$OrderDtoBuilder.class
 com\delogica\proyecto\mapper\AddressMapperImpl.class
 com\delogica\proyecto\App.class
 com\delogica\proyecto\domain\Product$ProductBuilder.class
@@ -46,9 +49,11 @@ com\delogica\proyecto\domain\Order.class
 com\delogica\proyecto\service\CustomerService.class
 com\delogica\proyecto\exception\ApiError$ValidationErrorDetail.class
 com\delogica\proyecto\domain\Address.class
+com\delogica\proyecto\dto\OrderItem\OrderItemCreateDto$OrderItemCreateDtoBuilder.class
 com\delogica\proyecto\exception\GlobalExceptionHandler.class
 com\delogica\proyecto\mapper\OrderItemMapperImpl.class
 com\delogica\proyecto\mapper\OrderMapper.class
+com\delogica\proyecto\dto\Order\OrderStatusUpdateDto$OrderStatusUpdateDtoBuilder.class
 com\delogica\proyecto\domain\Customer.class
 com\delogica\proyecto\exception\BusinessRuleException.class
 com\delogica\proyecto\repository\CustomerRepository.class

@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
             BusinessRuleException ex, WebRequest request) {
 
         ApiError apiError = createApiError(HttpStatus.CONFLICT, request);
-        apiError.setCode("CONFLICT");
+        apiError.setCode("BUSINESS_RULE_VIOLATION");
         apiError.setMessage(ex.getMessage());
 
         return new ResponseEntity<>(apiError, HttpStatus.CONFLICT);
@@ -103,8 +103,8 @@ public class GlobalExceptionHandler {
         apiError.setStatus(status.value());
         apiError.setError(status.getReasonPhrase());
         // Extrae la ruta de la petición actual
-        if (request instanceof ServletWebRequest) {
-            apiError.setPath(((ServletWebRequest) request).getRequest().getRequestURI());
+        if (request instanceof ServletWebRequest servletWebRequest) {
+            apiError.setPath(servletWebRequest.getRequest().getRequestURI());
         }
         return apiError;
     }

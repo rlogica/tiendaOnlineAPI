@@ -1,23 +1,17 @@
-# Perfil de configuración para tests de integración
+# Configuración para el perfil de "test"
+# spring.datasource.url, username, y password son proveídos automáticamente
+# por Testcontainers gracias a la anotación @ServiceConnection.
 spring:
-  # Configuración de la base de datos en memoria (H2)
-  datasource:
-    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MYSQL
-    driverClassName: org.h2.Driver
-    username: sa
-    password: 
-  
-  # Configuración de JPA para H2
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop # Crea el schema al empezar y lo borra al terminar
-    show-sql: true # Útil para ver las consultas SQL en la consola
-    
-  # Desactivar la configuración de MySQL para los tests
-  sql:
-    init:
-      mode: never
+      ddl-auto: create-drop # Usar create-drop para que las tablas se creen y se destruyan con cada test
+    properties:
+      hibernate:
+        format_sql: true # Opcional: formatea el SQL en los logs
+    defer-datasource-initialization: true # Espera a que Hibernate esté listo
 
-# Configuración base de la API (para que coincida con la principal)
-spring.basePath: /api
+# Opcional: Muestra los logs de SQL para depuración
+logging:
+  level:
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE # Muestra los parámetros de las queries

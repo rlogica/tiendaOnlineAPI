@@ -1,4 +1,42 @@
 -------------------------------------------------------------------------------
 Test set: com.delogica.proyecto.service.OrderServiceTest
 -------------------------------------------------------------------------------
-Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.514 s -- in com.delogica.proyecto.service.OrderServiceTest
+Tests run: 5, Failures: 1, Errors: 2, Skipped: 0, Time elapsed: 0.199 s <<< FAILURE! -- in com.delogica.proyecto.service.OrderServiceTest
+com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_InvalidTransition_ShippedToPaid -- Time elapsed: 0.139 s <<< FAILURE!
+java.lang.AssertionError: 
+
+Expecting actual throwable to be an instance of:
+  com.delogica.proyecto.exception.BusinessRuleException
+but was:
+  com.delogica.proyecto.exception.ResourceNotFoundException: Pedido no encontrado con id: 1
+	at com.delogica.proyecto.service.OrderService.lambda$findByIdWithItems$2(OrderService.java:161)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.delogica.proyecto.service.OrderService.findByIdWithItems(OrderService.java:161)
+	...(78 remaining lines not displayed - this can be changed with Assertions.setMaxStackTraceElementsDisplayed)
+	at com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_InvalidTransition_ShippedToPaid(OrderServiceTest.java:185)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_ShouldRestoreStock_WhenCancelling -- Time elapsed: 0.008 s <<< ERROR!
+com.delogica.proyecto.exception.ResourceNotFoundException: Pedido no encontrado con id: 1
+	at com.delogica.proyecto.service.OrderService.lambda$findByIdWithItems$2(OrderService.java:161)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.delogica.proyecto.service.OrderService.findByIdWithItems(OrderService.java:161)
+	at com.delogica.proyecto.service.OrderService.updateOrderStatus(OrderService.java:136)
+	at com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_ShouldRestoreStock_WhenCancelling(OrderServiceTest.java:216)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+
+com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_ValidTransition_CreatedToPaid -- Time elapsed: 0.007 s <<< ERROR!
+com.delogica.proyecto.exception.ResourceNotFoundException: Pedido no encontrado con id: 1
+	at com.delogica.proyecto.service.OrderService.lambda$findByIdWithItems$2(OrderService.java:161)
+	at java.base/java.util.Optional.orElseThrow(Optional.java:403)
+	at com.delogica.proyecto.service.OrderService.findByIdWithItems(OrderService.java:161)
+	at com.delogica.proyecto.service.OrderService.updateOrderStatus(OrderService.java:136)
+	at com.delogica.proyecto.service.OrderServiceTest.updateOrderStatus_ValidTransition_CreatedToPaid(OrderServiceTest.java:164)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1511)
+

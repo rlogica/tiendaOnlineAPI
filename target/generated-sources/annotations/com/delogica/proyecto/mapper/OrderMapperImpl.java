@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-10-22T12:45:39+0200",
-    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)"
+    date = "2025-10-23T09:21:10+0200",
+    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)"
 )
 @Component
 public class OrderMapperImpl implements OrderMapper {
@@ -34,9 +34,9 @@ public class OrderMapperImpl implements OrderMapper {
         orderDto.customerId( orderCustomerId( order ) );
         orderDto.shippingAddressId( orderShippingAddressId( order ) );
         orderDto.id( order.getId() );
-        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );
         orderDto.orderDate( order.getOrderDate() );
         orderDto.status( order.getStatus() );
+        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );
         orderDto.total( order.getTotal() );
 
         return orderDto.build();

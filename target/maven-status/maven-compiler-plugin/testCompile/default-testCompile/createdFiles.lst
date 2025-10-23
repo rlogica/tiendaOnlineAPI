@@ -1,0 +1,4 @@
+com\delogica\proyecto\controller\OrderControllerIT.class
+com\delogica\proyecto\service\OrderServiceTest.class
+com\delogica\proyecto\service\ProductServiceTest.class
+com\delogica\proyecto\service\CustomerServiceTest.class

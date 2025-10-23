@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
-    date = &quot;2025-10-22T12:45:39+0200&quot;,
-    comments = &quot;version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.44.0.v20251001-1143, environment: Java 21.0.8 (Eclipse Adoptium)&quot;
+    date = &quot;2025-10-23T09:21:10+0200&quot;,
+    comments = &quot;version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)&quot;
 )
 @Component
 <span class="nc" id="L21">public class OrderMapperImpl implements OrderMapper {</span>
@@ -34,9 +34,9 @@ import org.springframework.stereotype.Component;
 <span class="nc" id="L34">        orderDto.customerId( orderCustomerId( order ) );</span>
 <span class="nc" id="L35">        orderDto.shippingAddressId( orderShippingAddressId( order ) );</span>
 <span class="nc" id="L36">        orderDto.id( order.getId() );</span>
-<span class="nc" id="L37">        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );</span>
-<span class="nc" id="L38">        orderDto.orderDate( order.getOrderDate() );</span>
-<span class="nc" id="L39">        orderDto.status( order.getStatus() );</span>
+<span class="nc" id="L37">        orderDto.orderDate( order.getOrderDate() );</span>
+<span class="nc" id="L38">        orderDto.status( order.getStatus() );</span>
+<span class="nc" id="L39">        orderDto.items( orderItemListToOrderItemDtoList( order.getItems() ) );</span>
 <span class="nc" id="L40">        orderDto.total( order.getTotal() );</span>
 
 <span class="nc" id="L42">        return orderDto.build();</span>
@@ -80,7 +80,7 @@ import org.springframework.stereotype.Component;
 <span class="nc" id="L80">        List&lt;OrderItemDto&gt; list1 = new ArrayList&lt;OrderItemDto&gt;( list.size() );</span>
 <span class="nc bnc" id="L81" title="All 2 branches missed.">        for ( OrderItem orderItem : list ) {</span>
 <span class="nc" id="L82">            list1.add( orderItemMapper.toOrderItemDto( orderItem ) );</span>
-        }
+<span class="nc" id="L83">        }</span>
 
 <span class="nc" id="L85">        return list1;</span>
     }
