@@ -49,7 +49,7 @@ public class CustomerService {
     public Customer findById(Long id) {
         // findById devuelve un Optional&lt;Customer&gt;
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
-<span class="pc" id="L52">        return customerRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Cliente no encontrado con id: &quot; + id));</span>
+<span class="fc" id="L52">        return customerRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Cliente no encontrado con id: &quot; + id));</span>
     }
 
     // Verificar si una dirección pertenece a un cliente
@@ -124,42 +124,39 @@ public class CustomerService {
     // Marca una dirección como predeterminada para un cliente
     @Transactional
     public Address setDefaultAddress(Long customerId, Long addressId) {
-<span class="nc" id="L127">        Customer customer = findById(customerId);</span>
+<span class="fc" id="L127">        Customer customer = findById(customerId);</span>
 
-<span class="nc" id="L129">        Address addressToSetDefault = customer.getAddresses().stream()</span>
-<span class="nc" id="L130">                .filter(address -&gt; address.getId().equals(addressId))</span>
-<span class="nc" id="L131">                .findFirst()</span>
-<span class="nc" id="L132">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Address not found with id: &quot; + addressId + &quot; for customer id: &quot; + customerId));</span>
+<span class="fc" id="L129">        Address addressToSetDefault = customer.getAddresses().stream()</span>
+<span class="fc" id="L130">                .filter(address -&gt; address.getId().equals(addressId))</span>
+<span class="fc" id="L131">                .findFirst()</span>
+<span class="fc" id="L132">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Dirección no encontrada con id: &quot; + addressId + &quot; para cliente id: &quot; + customerId));</span>
 
         // Desmarcar la dirección que actualmente es la predeterminada
-<span class="nc" id="L135">        customer.getAddresses().stream()</span>
-<span class="nc" id="L136">                .filter(Address::isDefault)</span>
-<span class="nc" id="L137">                .findFirst()</span>
-<span class="nc" id="L138">                .ifPresent(oldDefault -&gt; oldDefault.setDefault(false));</span>
+<span class="fc" id="L135">        customer.getAddresses().stream()</span>
+<span class="fc" id="L136">                .filter(Address::isDefault)</span>
+<span class="fc" id="L137">                .findFirst()</span>
+<span class="fc" id="L138">                .ifPresent(oldDefault -&gt; oldDefault.setDefault(false));</span>
 
         // Marcar la nueva dirección como predeterminada
-<span class="nc" id="L141">        addressToSetDefault.setDefault(true);</span>
+<span class="fc" id="L141">        addressToSetDefault.setDefault(true);</span>
 
-<span class="nc" id="L143">        return addressRepository.save(addressToSetDefault);</span>
+<span class="fc" id="L143">        return addressRepository.save(addressToSetDefault);</span>
     }
 
     // Elimina un cliente por su ID
     @Transactional
     public void deleteById(Long customerId) {
 <span class="fc" id="L149">        Customer customer = findById(customerId); // Esto ya lanza Not Found si no existe.</span>
-        
-        // Definir los estados de los pedidos que bloquean el borrado.
-<span class="fc" id="L152">         List&lt;OrderStatus&gt; activeStatuses = List.of(OrderStatus.CREATED, OrderStatus.PAID);</span>
-        
-         //! Verificar si el cliente tiene pedidos asociados
-<span class="fc bfc" id="L155" title="All 2 branches covered.">        if (orderRepository.existsByCustomerIdAndStatusIn(customerId, activeStatuses)) {</span>
-            // Si existen pedidos, se lanza una excepción y la transacción se detiene.
-<span class="fc" id="L157">            throw new BusinessRuleException(&quot;No se puede eliminar el cliente con id &quot; </span>
-                + customerId + &quot; porque tiene pedidos activos (en estado CREADO o PAGADO).&quot;);
-        }
 
+        // Verificar si el cliente tiene CUALQUIER pedido asociado, no solo activos.
+<span class="fc bfc" id="L152" title="All 2 branches covered.">         if (orderRepository.existsByCustomerId(customerId)) {</span>
+            // Si existen pedidos (de cualquier estado), no se puede borrar el cliente
+            // porque la cascada fallaría al intentar borrar la dirección.
+<span class="fc" id="L155">            throw new BusinessRuleException(&quot;No se puede eliminar el cliente con id &quot; </span>
+                + customerId + &quot; porque tiene pedidos asociados.&quot;);
+        }
         //Si la verificación pasa, se procede con el borrado.
-<span class="fc" id="L162">        customerRepository.delete(customer);</span>
-<span class="fc" id="L163">    }</span>
+<span class="fc" id="L159">        customerRepository.delete(customer);</span>
+<span class="fc" id="L160">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

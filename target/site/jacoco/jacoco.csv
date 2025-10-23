@@ -1,5 +1,4 @@
 GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
-proyecto,com.delogica.proyecto.dto.Product,ProductUpdateDto,7,0,0,0,2,0,1,0,1,0
 proyecto,com.delogica.proyecto.domain,Customer,12,0,0,0,5,0,2,0,2,0
 proyecto,com.delogica.proyecto.domain,OrderStatus,0,27,0,0,0,2,0,1,0,1
 proyecto,com.delogica.proyecto.domain,Product,12,0,0,0,5,0,2,0,2,0
@@ -9,9 +8,9 @@ proyecto,com.delogica.proyecto.mapper,CustomerMapperImpl,117,0,14,0,35,0,12,0,5,
 proyecto,com.delogica.proyecto.mapper,OrderItemMapperImpl,63,0,8,0,23,0,7,0,3,0
 proyecto,com.delogica.proyecto.mapper,OrderItemMapper,18,0,4,0,3,0,3,0,1,0
 proyecto,com.delogica.proyecto.mapper,OrderMapperImpl,121,0,18,0,37,0,14,0,5,0
-proyecto,com.delogica.proyecto.service,ProductService,5,115,0,4,1,25,1,10,1,8
+proyecto,com.delogica.proyecto.service,ProductService,5,122,1,5,1,27,2,10,1,8
 proyecto,com.delogica.proyecto.service,OrderService,45,277,11,21,7,62,12,14,2,7
-proyecto,com.delogica.proyecto.service,CustomerService,56,179,1,7,11,40,6,13,5,10
+proyecto,com.delogica.proyecto.service,CustomerService,0,230,1,7,0,50,1,18,0,15
 proyecto,com.delogica.proyecto.repository.Specification,ProductSpecification,46,0,4,0,8,0,5,0,3,0
 proyecto,com.delogica.proyecto.repository.Specification,CustomerSpecification,34,0,2,0,8,0,4,0,3,0
 proyecto,com.delogica.proyecto.repository.Specification,OrderSpecification,69,0,8,0,13,0,7,0,3,0

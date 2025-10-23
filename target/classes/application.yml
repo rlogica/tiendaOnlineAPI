@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/shopdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-    username: shopuser
-    password: shoppass
+    url: ${DB_URL}
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:password}
   jpa:
     hibernate:
       ddl-auto: none   # usa tus scripts .sql, no dejes que Hibernate cree/elimine tablas
@@ -10,4 +10,46 @@ spring:
   sql:
     init:
       mode: never      # evitas que Spring intente ejecutar sus propios schema.sql/data.sql
+
+  # Base path para todos los endpoints REST
   basePath: /api
+
+  # --- ACTUATOR ---
+management:
+  endpoints:
+    web:
+      exposure:
+        # Exponer solo los endpoints 'health' e 'info' por defecto (más seguro)
+        include: health, info
+  endpoint:
+    health:
+      # Mostrar detalles del health (ej. estado de la BD) - Cuidado con la info sensible
+      # Opciones: never, when_authorized, always
+      show-details: when_authorized # O 'always' si no implementas seguridad
+  info:
+    # Habilitar contribuyentes de información (ej. git, build)
+    git:
+      mode: full # Requiere plugin maven/gradle y git.properties
+    build:
+      enabled: true # Requiere plugin maven/gradle y build-info.properties
+
+# Opcional: Definir información personalizada para el endpoint /info
+info:
+  app:
+    name: ${spring.application.name:proyecto} # Usa el nombre del artifactId o 'proyecto'
+    description: ${spring.application.description:API REST para Tienda Online} # Usa la descripción del pom o default
+    version: 0.0.1-SNAPSHOT # Reemplazado por Maven durante la build
+
+# Nombre de la aplicación (usado en logs, etc.)
+spring.application.name: proyecto
+
+# Configuración de Logging (ejemplo)
+logging:
+  level:
+    # Nivel general
+    root: INFO
+    # Nivel específico para tus paquetes
+    com.delogica.proyecto: DEBUG # Más detalle en tu código durante desarrollo
+    # Nivel para Hibernate SQL
+    org.hibernate.SQL: DEBUG # Equivalente a show-sql=true pero más controlable
+    org.hibernate.type.descriptor.sql: TRACE # Para ver parámetros ? en logs SQL

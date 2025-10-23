@@ -7,11 +7,14 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import lombok.Builder;
 
-@Setter @Getter @NoArgsConstructor
+@AllArgsConstructor
+@Setter @Getter @NoArgsConstructor @Builder
 public class ProductCreateDto {
     @Size(max = 50, message = "El SKU no puede exceder los 50 caracteres")
     private String sku; // Opcional. Si no se proporciona, el sistema puede generarlo automáticamente.

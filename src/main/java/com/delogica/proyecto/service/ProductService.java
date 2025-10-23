@@ -75,6 +75,11 @@ public class ProductService {
         // Buscar si existe el producto y obtenerlo
         Product existingProduct = findById(productId);
 
+        // Verificar el campo active si se proporciona
+        if (product.isActive() == false) {
+            product.setActive(existingProduct.isActive());
+        }
+
          // Actualizar solo los campos proporcionados (no nulos)
         productMapper.updateProductFromEntity(product, existingProduct);
 

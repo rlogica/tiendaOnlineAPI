@@ -95,6 +95,18 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- ACTUATOR  -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!--  SPRING SECURITY  -->
+        <!-- <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency> -->
+
     </dependencies>
 
     <build>

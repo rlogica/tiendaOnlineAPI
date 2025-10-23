@@ -6,10 +6,15 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Getter @Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Getter @Setter @Builder
 public class ProductUpdateDto {
 
     @Pattern(regexp = ".*\\S.*", message = "El nombre no puede estar en blanco")
@@ -24,5 +29,5 @@ public class ProductUpdateDto {
     @Min(value = 0, message = "El stock no puede ser negativo")
     private Integer stock;
 
-    private Boolean active = true;
+    private Boolean active;
 }

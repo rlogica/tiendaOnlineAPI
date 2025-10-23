@@ -13,6 +13,8 @@ import com.delogica.proyecto.dto.Product.ProductUpdateDto;
 
 @Mapper(
         componentModel = "spring",
+        // Aplicar la estrategia IGNORE para las actualizaciones
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE,
         imports = {ProductDto.class, Product.class} 
 )
 public interface ProductMapper {
@@ -22,7 +24,7 @@ public interface ProductMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)
-    @Mapping(target = "active", ignore = true)
+    @Mapping(target = "active", ignore = true) // 'active' se establece en el servicio al crear
     Product toProduct(ProductCreateDto productCreateDto);
 
     // Actualizar

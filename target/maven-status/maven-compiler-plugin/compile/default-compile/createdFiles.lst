@@ -18,8 +18,10 @@ com\delogica\proyecto\controller\OrderController.class
 com\delogica\proyecto\controller\ProductController.class
 com\delogica\proyecto\domain\Customer$CustomerBuilder.class
 com\delogica\proyecto\mapper\ProductMapperImpl.class
+com\delogica\proyecto\dto\Product\ProductUpdateDto$ProductUpdateDtoBuilder.class
 com\delogica\proyecto\domain\OrderItem.class
 com\delogica\proyecto\mapper\ProductMapper.class
+com\delogica\proyecto\dto\Product\ProductCreateDto$ProductCreateDtoBuilder.class
 com\delogica\proyecto\dto\Customer\CustomerDto.class
 com\delogica\proyecto\mapper\CustomerMapper.class
 com\delogica\proyecto\exception\ResourceNotFoundException.class

@@ -75,22 +75,27 @@ public class ProductService {
         // Buscar si existe el producto y obtenerlo
 <span class="fc" id="L76">        Product existingProduct = findById(productId);</span>
 
+        // Verificar el campo active si se proporciona
+<span class="pc bpc" id="L79" title="1 of 2 branches missed.">        if (product.isActive() == false) {</span>
+<span class="fc" id="L80">            product.setActive(existingProduct.isActive());</span>
+        }
+
          // Actualizar solo los campos proporcionados (no nulos)
-<span class="fc" id="L79">        productMapper.updateProductFromEntity(product, existingProduct);</span>
+<span class="fc" id="L84">        productMapper.updateProductFromEntity(product, existingProduct);</span>
 
         // Guardar la entidad (responsabilidad del servicio)
-<span class="fc" id="L82">        return productRepository.save(existingProduct);</span>
+<span class="fc" id="L87">        return productRepository.save(existingProduct);</span>
     }
 
     @Transactional
     public void desactivate(Long productId) {
         // Obtener el producto a desactivar
-<span class="fc" id="L88">        Product product = findById(productId);</span>
+<span class="fc" id="L93">        Product product = findById(productId);</span>
         // Lógica de baja: Actualizar estado a inactivo
-<span class="fc" id="L90">        product.setActive(false);</span>
+<span class="fc" id="L95">        product.setActive(false);</span>
         
-<span class="fc" id="L92">        productRepository.save(product);</span>
-<span class="fc" id="L93">    }</span>
+<span class="fc" id="L97">        productRepository.save(product);</span>
+<span class="fc" id="L98">    }</span>
 
     
     /**
@@ -100,11 +105,11 @@ public class ProductService {
      */
     private String generateNextSku() {
         // Busca el ID más alto. Si la tabla está vacía, devuelve 0.
-<span class="fc" id="L103">        long maxId = productRepository.findMaxId().orElse(0L);</span>
+<span class="fc" id="L108">        long maxId = productRepository.findMaxId().orElse(0L);</span>
         // El siguiente ID será el máximo actual + 1.
-<span class="fc" id="L105">        long nextId = maxId + 1;</span>
+<span class="fc" id="L110">        long nextId = maxId + 1;</span>
         // Se genera el SKU con el formato P-(ID + 99) para obtener P-100, P-101...
-<span class="fc" id="L107">        return &quot;P-&quot; + (nextId + 99);</span>
+<span class="fc" id="L112">        return &quot;P-&quot; + (nextId + 99);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
