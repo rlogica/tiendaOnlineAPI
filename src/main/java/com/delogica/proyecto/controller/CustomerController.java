@@ -1,11 +1,9 @@
 package com.delogica.proyecto.controller;
 
-// import java.util.ArrayList;
-// import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,13 +26,17 @@ import com.delogica.proyecto.mapper.AddressMapper;
 import com.delogica.proyecto.mapper.CustomerMapper;
 import com.delogica.proyecto.service.CustomerService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
-
-
 
 @RestController
 @RequestMapping("${spring.basePath}/customers")
+@Tag(name = "Clientes y Direcciones", description = "API para la gestión de clientes y sus direcciones")
 public class CustomerController {
 
     private final CustomerService customerService;
@@ -47,13 +49,13 @@ public class CustomerController {
         this.addressMapper = addressMapper;
     }
 
-    //Obtener todos los customers, de forma paginada y filtrada
-    /**
-     * Endpoint para obtener clientes de forma paginada y filtrada.
-     * @param email Filtro opcional por email.
-     * @param pageable Parámetros de paginación inyectados por Spring.
-     * @return ResponseEntity con una página de CustomerDto.
-     */
+    @Operation(summary = "Obtener lista paginada de clientes",
+               description = "Devuelve una lista paginada de clientes, permitiendo filtrar por email (parcial, case-insensitive).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Lista de clientes obtenida exitosamente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = Page.class)))
+    })
     @GetMapping
     public ResponseEntity<Page<CustomerDto>> getCustomers(
             @RequestParam(required = false) String email,
@@ -65,7 +67,15 @@ public class CustomerController {
         return new ResponseEntity<>(customerDtoPage, HttpStatus.OK);
     }
 
-    //Obtener customers por id
+    @Operation(summary = "Obtener un cliente por su ID")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Cliente encontrado",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @GetMapping("/{customerId}")
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long customerId) {
         Customer customer = customerService.findById(customerId);
@@ -74,7 +84,19 @@ public class CustomerController {
     }
     
 
-    //Crear customer 
+    @Operation(summary = "Crear un nuevo cliente",
+               description = "Crea un nuevo cliente junto con su primera dirección, que se marcará como predeterminada.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Cliente creado exitosamente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos (fallo de validación)",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Conflicto, el email proporcionado ya existe",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PostMapping
     //! @Valid aplica las validaciones definidas en CustomerCreateDto
     public ResponseEntity<CustomerDto> createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
@@ -91,7 +113,18 @@ public class CustomerController {
     }
 
        
-    //Crear dirección para un customer 
+    @Operation(summary = "Añadir una nueva dirección a un cliente")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Dirección añadida exitosamente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = AddressDto.class))),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PostMapping("/{customerId}/addresses")
     public ResponseEntity<AddressDto> createAddress(
             @PathVariable Long customerId,
@@ -103,7 +136,22 @@ public class CustomerController {
     }
     
 
-    //Actualizar customer 
+    @Operation(summary = "Actualizar un cliente existente",
+               description = "Actualiza los campos proporcionados (nombre, email, teléfono) de un cliente. Los campos no incluidos no se modificarán.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Cliente actualizado exitosamente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada inválidos",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Conflicto, el nuevo email ya está en uso por otro cliente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PutMapping("/{customerId}")
     public ResponseEntity<CustomerDto> updateCustomer
             (@PathVariable Long customerId,
@@ -116,7 +164,16 @@ public class CustomerController {
     }
     
 
-    // Marcar dirección como predeterminada
+    @Operation(summary = "Marcar una dirección como predeterminada",
+               description = "Establece una dirección específica como la predeterminada para el cliente, desmarcando automáticamente la anterior.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Dirección marcada como predeterminada exitosamente",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = AddressDto.class))),
+            @ApiResponse(responseCode = "404", description = "Cliente o dirección no encontrada (o no pertenece al cliente)",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PutMapping("/{customerId}/addresses/{addressId}/default")
     public ResponseEntity<AddressDto> setDefaultAddress(
             @PathVariable Long customerId,
@@ -130,7 +187,17 @@ public class CustomerController {
     }
     
 
-    //Eliminar customer
+    @Operation(summary = "Eliminar un cliente",
+               description = "Elimina un cliente y sus direcciones asociadas (en cascada). Falla si el cliente tiene algún pedido asociado (activo o finalizado).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Cliente eliminado exitosamente"),
+            @ApiResponse(responseCode = "404", description = "Cliente no encontrado",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = "409", description = "Conflicto, el cliente tiene pedidos asociados",
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @DeleteMapping("/{customerId}")
     public ResponseEntity<Void> deleteCustomerById(@PathVariable Long customerId) {
         customerService.deleteById(customerId);

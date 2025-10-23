@@ -1,5 +1,5 @@
-# Created at 2025-10-23T16:14:54.609
-Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
+# Created at 2025-10-23T16:31:58.597
+Thread dump for process (31256@DLGC-LPT-080) after 30 seconds shutdown timeout:
 "main" 
    java.lang.Thread.State: WAITING
         at java.base@17.0.16/java.lang.Object.wait(Native Method)
@@ -193,10 +193,10 @@ Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
    java.lang.Thread.State: TIMED_WAITING
         at java.base@17.0.16/java.lang.Object.wait(Native Method)
         at app//org.testcontainers.utility.RyukResourceReaper.lambda$null$1(RyukResourceReaper.java:115)
-        at app//org.testcontainers.utility.RyukResourceReaper$$Lambda$518/0x00000231af28ec58.run(Unknown Source)
+        at app//org.testcontainers.utility.RyukResourceReaper$$Lambda$518/0x000001c62a28ec58.run(Unknown Source)
         at app//org.rnorth.ducttape.ratelimits.RateLimiter.doWhenReady(RateLimiter.java:27)
         at app//org.testcontainers.utility.RyukResourceReaper.lambda$maybeStart$2(RyukResourceReaper.java:101)
-        at app//org.testcontainers.utility.RyukResourceReaper$$Lambda$517/0x00000231af28ea38.run(Unknown Source)
+        at app//org.testcontainers.utility.RyukResourceReaper$$Lambda$517/0x000001c62a28ea38.run(Unknown Source)
         at java.base@17.0.16/java.lang.Thread.run(Thread.java:840)
 
 "mysql-cj-abandoned-connection-cleanup" 
@@ -492,19 +492,6 @@ Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
         at java.base@17.0.16/java.lang.Thread.run(Thread.java:840)
 
 "Catalina-utility-1" 
-   java.lang.Thread.State: TIMED_WAITING
-        at java.base@17.0.16/jdk.internal.misc.Unsafe.park(Native Method)
-        at java.base@17.0.16/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:252)
-        at java.base@17.0.16/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1679)
-        at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
-        at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
-        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
-        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1122)
-        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
-        at app//org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
-        at java.base@17.0.16/java.lang.Thread.run(Thread.java:840)
-
-"Catalina-utility-2" 
    java.lang.Thread.State: WAITING
         at java.base@17.0.16/jdk.internal.misc.Unsafe.park(Native Method)
         at java.base@17.0.16/java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
@@ -513,6 +500,19 @@ Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
         at java.base@17.0.16/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3436)
         at java.base@17.0.16/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1630)
         at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1177)
+        at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1122)
+        at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+        at app//org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+        at java.base@17.0.16/java.lang.Thread.run(Thread.java:840)
+
+"Catalina-utility-2" 
+   java.lang.Thread.State: TIMED_WAITING
+        at java.base@17.0.16/jdk.internal.misc.Unsafe.park(Native Method)
+        at java.base@17.0.16/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:252)
+        at java.base@17.0.16/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1679)
+        at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1182)
         at java.base@17.0.16/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
         at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
         at java.base@17.0.16/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1122)
@@ -767,7 +767,7 @@ Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
         at java.base@17.0.16/java.lang.reflect.Method.invoke(Method.java:569)
         at app//org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.invokeProxyMethod(AbstractEntityManagerFactoryBean.java:519)
         at app//org.springframework.orm.jpa.AbstractEntityManagerFactoryBean$ManagedEntityManagerFactoryInvocationHandler.invoke(AbstractEntityManagerFactoryBean.java:735)
-        at app/jdk.proxy2/jdk.proxy2.$Proxy164.close(Unknown Source)
+        at app/jdk.proxy2/jdk.proxy2.$Proxy166.close(Unknown Source)
         at app//org.springframework.orm.jpa.AbstractEntityManagerFactoryBean.destroy(AbstractEntityManagerFactoryBean.java:652)
         at app//org.springframework.beans.factory.support.DisposableBeanAdapter.destroy(DisposableBeanAdapter.java:211)
         at app//org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.destroyBean(DefaultSingletonBeanRegistry.java:587)
@@ -780,7 +780,7 @@ Thread dump for process (33140@DLGC-LPT-080) after 30 seconds shutdown timeout:
         at app//org.springframework.boot.web.servlet.context.ServletWebServerApplicationContext.doClose(ServletWebServerApplicationContext.java:174)
         at app//org.springframework.context.support.AbstractApplicationContext.close(AbstractApplicationContext.java:1093)
         at app//org.springframework.boot.SpringApplicationShutdownHook.closeAndWait(SpringApplicationShutdownHook.java:145)
-        at app//org.springframework.boot.SpringApplicationShutdownHook$$Lambda$2704/0x00000231aff0b1b0.accept(Unknown Source)
+        at app//org.springframework.boot.SpringApplicationShutdownHook$$Lambda$2711/0x000001c62af5b1b0.accept(Unknown Source)
         at java.base@17.0.16/java.lang.Iterable.forEach(Iterable.java:75)
         at app//org.springframework.boot.SpringApplicationShutdownHook.run(SpringApplicationShutdownHook.java:114)
         at java.base@17.0.16/java.lang.Thread.run(Thread.java:840)
