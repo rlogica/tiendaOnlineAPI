@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyecto</a> &gt; <a href="index.source.html" class="el_package">com.delogica.proyecto.controller</a> &gt; <span class="el_source">CustomerController.java</span></div><h1>CustomerController.java</h1><pre class="source lang-java linenums">package com.delogica.proyecto.controller;
 
-// import java.util.ArrayList;
-// import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -28,113 +26,182 @@ import com.delogica.proyecto.mapper.AddressMapper;
 import com.delogica.proyecto.mapper.CustomerMapper;
 import com.delogica.proyecto.service.CustomerService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
-
-
 
 @RestController
 @RequestMapping(&quot;${spring.basePath}/customers&quot;)
+@Tag(name = &quot;Clientes y Direcciones&quot;, description = &quot;API para la gestión de clientes y sus direcciones&quot;)
 public class CustomerController {
 
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
     private final AddressMapper addressMapper;
 
-<span class="nc" id="L44">    public CustomerController(CustomerService customerService, CustomerMapper customerMapper, AddressMapper addressMapper){</span>
-<span class="nc" id="L45">        this.customerService = customerService;</span>
-<span class="nc" id="L46">        this.customerMapper = customerMapper;</span>
-<span class="nc" id="L47">        this.addressMapper = addressMapper;</span>
-<span class="nc" id="L48">    }</span>
+<span class="fc" id="L46">    public CustomerController(CustomerService customerService, CustomerMapper customerMapper, AddressMapper addressMapper){</span>
+<span class="fc" id="L47">        this.customerService = customerService;</span>
+<span class="fc" id="L48">        this.customerMapper = customerMapper;</span>
+<span class="fc" id="L49">        this.addressMapper = addressMapper;</span>
+<span class="fc" id="L50">    }</span>
 
-    //Obtener todos los customers, de forma paginada y filtrada
-    /**
-     * Endpoint para obtener clientes de forma paginada y filtrada.
-     * @param email Filtro opcional por email.
-     * @param pageable Parámetros de paginación inyectados por Spring.
-     * @return ResponseEntity con una página de CustomerDto.
-     */
+    @Operation(summary = &quot;Obtener lista paginada de clientes&quot;,
+               description = &quot;Devuelve una lista paginada de clientes, permitiendo filtrar por email (parcial, case-insensitive).&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Lista de clientes obtenida exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = Page.class)))
+    })
     @GetMapping
     public ResponseEntity&lt;Page&lt;CustomerDto&gt;&gt; getCustomers(
             @RequestParam(required = false) String email,
             Pageable pageable) {
         // Obtener la página de entidades Customer
-<span class="nc" id="L62">        Page&lt;Customer&gt; customerPage = customerService.findAll(email, pageable);</span>
+<span class="fc" id="L64">        Page&lt;Customer&gt; customerPage = customerService.findAll(email, pageable);</span>
         // Convertir la Page&lt;Customer&gt; a una Page&lt;CustomerDto&gt;
-<span class="nc" id="L64">        Page&lt;CustomerDto&gt; customerDtoPage = customerPage.map(customerMapper::toCustomerDto);</span>
-<span class="nc" id="L65">        return new ResponseEntity&lt;&gt;(customerDtoPage, HttpStatus.OK);</span>
+<span class="fc" id="L66">        Page&lt;CustomerDto&gt; customerDtoPage = customerPage.map(customerMapper::toCustomerDto);</span>
+<span class="fc" id="L67">        return new ResponseEntity&lt;&gt;(customerDtoPage, HttpStatus.OK);</span>
     }
 
-    //Obtener customers por id
+    @Operation(summary = &quot;Obtener un cliente por su ID&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @GetMapping(&quot;/{customerId}&quot;)
     public ResponseEntity&lt;CustomerDto&gt; getCustomerById(@PathVariable Long customerId) {
-<span class="nc" id="L71">        Customer customer = customerService.findById(customerId);</span>
-<span class="nc" id="L72">        CustomerDto customerDto = customerMapper.toCustomerDto(customer);</span>
-<span class="nc" id="L73">        return new ResponseEntity&lt;&gt;(customerDto, HttpStatus.OK);</span>
+<span class="fc" id="L81">        Customer customer = customerService.findById(customerId);</span>
+<span class="fc" id="L82">        CustomerDto customerDto = customerMapper.toCustomerDto(customer);</span>
+<span class="fc" id="L83">        return new ResponseEntity&lt;&gt;(customerDto, HttpStatus.OK);</span>
     }
     
 
-    //Crear customer 
+    @Operation(summary = &quot;Crear un nuevo cliente&quot;,
+               description = &quot;Crea un nuevo cliente junto con su primera dirección, que se marcará como predeterminada.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Cliente creado exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Datos de entrada inválidos (fallo de validación)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Conflicto, el email proporcionado ya existe&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PostMapping
     //! @Valid aplica las validaciones definidas en CustomerCreateDto
     public ResponseEntity&lt;CustomerDto&gt; createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
         // Mapear el DTO a las dos entidades por separado
-<span class="nc" id="L82">        Customer customer = customerMapper.toCustomer(customerCreateDto);</span>
-<span class="nc" id="L83">        Address address = addressMapper.toAddress(customerCreateDto.getAddress());</span>
+<span class="fc" id="L104">        Customer customer = customerMapper.toCustomer(customerCreateDto);</span>
+<span class="fc" id="L105">        Address address = addressMapper.toAddress(customerCreateDto.getAddress());</span>
         
         // Llamar al servicio con ambas entidades
-<span class="nc" id="L86">        Customer createdCustomer = customerService.createCustomer(customer, address);</span>
+<span class="fc" id="L108">        Customer createdCustomer = customerService.createCustomer(customer, address);</span>
         
         // Mapear el resultado para la respuesta
-<span class="nc" id="L89">        CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);</span>
-<span class="nc" id="L90">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L111">        CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);</span>
+<span class="fc" id="L112">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
 
        
-    //Crear dirección para un customer 
+    @Operation(summary = &quot;Añadir una nueva dirección a un cliente&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Dirección añadida exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = AddressDto.class))),
+            @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Datos de entrada inválidos&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PostMapping(&quot;/{customerId}/addresses&quot;)
     public ResponseEntity&lt;AddressDto&gt; createAddress(
             @PathVariable Long customerId,
             @Valid @RequestBody AddressCreateDto addressCreateDto) {
-<span class="nc" id="L99">        Address newAddress = addressMapper.toAddress(addressCreateDto);</span>
-<span class="nc" id="L100">        Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);</span>
-<span class="nc" id="L101">        AddressDto responseDto = addressMapper.toAddressDto(savedAddress);</span>
-<span class="nc" id="L102">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L132">        Address newAddress = addressMapper.toAddress(addressCreateDto);</span>
+<span class="fc" id="L133">        Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);</span>
+<span class="fc" id="L134">        AddressDto responseDto = addressMapper.toAddressDto(savedAddress);</span>
+<span class="fc" id="L135">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
     
 
-    //Actualizar customer 
+    @Operation(summary = &quot;Actualizar un cliente existente&quot;,
+               description = &quot;Actualiza los campos proporcionados (nombre, email, teléfono) de un cliente. Los campos no incluidos no se modificarán.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Cliente actualizado exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = CustomerDto.class))),
+            @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Datos de entrada inválidos&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Conflicto, el nuevo email ya está en uso por otro cliente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PutMapping(&quot;/{customerId}&quot;)
     public ResponseEntity&lt;CustomerDto&gt; updateCustomer
             (@PathVariable Long customerId,
             @Valid @RequestBody CustomerUpdateDto customerUpdateDto) {
-<span class="nc" id="L111">        Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);</span>
-<span class="nc" id="L112">        Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);</span>
-<span class="nc" id="L113">        CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);</span>
+<span class="fc" id="L159">        Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);</span>
+<span class="fc" id="L160">        Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);</span>
+<span class="fc" id="L161">        CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);</span>
 
-<span class="nc" id="L115">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
+<span class="fc" id="L163">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
     }
     
 
-    // Marcar dirección como predeterminada
+    @Operation(summary = &quot;Marcar una dirección como predeterminada&quot;,
+               description = &quot;Establece una dirección específica como la predeterminada para el cliente, desmarcando automáticamente la anterior.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Dirección marcada como predeterminada exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = AddressDto.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente o dirección no encontrada (o no pertenece al cliente)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PutMapping(&quot;/{customerId}/addresses/{addressId}/default&quot;)
     public ResponseEntity&lt;AddressDto&gt; setDefaultAddress(
             @PathVariable Long customerId,
             @PathVariable Long addressId) {
         
-<span class="nc" id="L125">        Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);</span>
+<span class="fc" id="L182">        Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);</span>
 
-<span class="nc" id="L127">        AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);</span>
+<span class="fc" id="L184">        AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);</span>
         
-<span class="nc" id="L129">        return new ResponseEntity&lt;&gt;(addressDto, HttpStatus.OK);</span>
+<span class="fc" id="L186">        return new ResponseEntity&lt;&gt;(addressDto, HttpStatus.OK);</span>
     }
     
 
-    //Eliminar customer
+    @Operation(summary = &quot;Eliminar un cliente&quot;,
+               description = &quot;Elimina un cliente y sus direcciones asociadas (en cascada). Falla si el cliente tiene algún pedido asociado (activo o finalizado).&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;204&quot;, description = &quot;Cliente eliminado exitosamente&quot;),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Conflicto, el cliente tiene pedidos asociados&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @DeleteMapping(&quot;/{customerId}&quot;)
     public ResponseEntity&lt;Void&gt; deleteCustomerById(@PathVariable Long customerId) {
-<span class="nc" id="L136">        customerService.deleteById(customerId);</span>
-<span class="nc" id="L137">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
+<span class="fc" id="L203">        customerService.deleteById(customerId);</span>
+<span class="fc" id="L204">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

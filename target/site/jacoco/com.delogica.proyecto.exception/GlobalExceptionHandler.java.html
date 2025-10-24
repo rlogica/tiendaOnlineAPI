@@ -19,7 +19,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
  * Captura excepciones específicas y formatea una respuesta JSON consistente usando el DTO ApiError.
  */
 @RestControllerAdvice
-<span class="nc" id="L22">public class GlobalExceptionHandler {</span>
+<span class="fc" id="L22">public class GlobalExceptionHandler {</span>
 
     /**
      * Maneja la excepción cuando @Valid falla en un DTO de entrada.
@@ -29,20 +29,20 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
     public ResponseEntity&lt;ApiError&gt; handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, WebRequest request) {
 
-<span class="nc" id="L32">        ApiError apiError = createApiError(HttpStatus.BAD_REQUEST, request);</span>
-<span class="nc" id="L33">        apiError.setCode(&quot;VALIDATION_ERROR&quot;);</span>
-<span class="nc" id="L34">        apiError.setMessage(&quot;Los datos enviados no superan la validación&quot;);</span>
+<span class="fc" id="L32">        ApiError apiError = createApiError(HttpStatus.BAD_REQUEST, request);</span>
+<span class="fc" id="L33">        apiError.setCode(&quot;VALIDATION_ERROR&quot;);</span>
+<span class="fc" id="L34">        apiError.setMessage(&quot;Los datos enviados no superan la validación&quot;);</span>
 
         // Extrae los detalles de cada campo que falló la validación
-<span class="nc" id="L37">        List&lt;ApiError.ValidationErrorDetail&gt; validationErrors = ex.getBindingResult().getFieldErrors().stream()</span>
-<span class="nc" id="L38">                .map(fieldError -&gt; new ApiError.ValidationErrorDetail(</span>
-<span class="nc" id="L39">                        fieldError.getField(),</span>
-<span class="nc" id="L40">                        fieldError.getDefaultMessage()))</span>
-<span class="nc" id="L41">                .collect(Collectors.toList());</span>
+<span class="fc" id="L37">        List&lt;ApiError.ValidationErrorDetail&gt; validationErrors = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L38">                .map(fieldError -&gt; new ApiError.ValidationErrorDetail(</span>
+<span class="fc" id="L39">                        fieldError.getField(),</span>
+<span class="fc" id="L40">                        fieldError.getDefaultMessage()))</span>
+<span class="fc" id="L41">                .collect(Collectors.toList());</span>
 
-<span class="nc" id="L43">        apiError.setDetails(validationErrors);</span>
+<span class="fc" id="L43">        apiError.setDetails(validationErrors);</span>
 
-<span class="nc" id="L45">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.BAD_REQUEST);</span>
+<span class="fc" id="L45">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.BAD_REQUEST);</span>
     }
 
     /**
@@ -53,11 +53,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
     public ResponseEntity&lt;ApiError&gt; handleBusinessRuleException(
             BusinessRuleException ex, WebRequest request) {
 
-<span class="nc" id="L56">        ApiError apiError = createApiError(HttpStatus.CONFLICT, request);</span>
-<span class="nc" id="L57">        apiError.setCode(&quot;BUSINESS_RULE_VIOLATION&quot;);</span>
-<span class="nc" id="L58">        apiError.setMessage(ex.getMessage());</span>
+<span class="fc" id="L56">        ApiError apiError = createApiError(HttpStatus.CONFLICT, request);</span>
+<span class="fc" id="L57">        apiError.setCode(&quot;BUSINESS_RULE_VIOLATION&quot;);</span>
+<span class="fc" id="L58">        apiError.setMessage(ex.getMessage());</span>
 
-<span class="nc" id="L60">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.CONFLICT);</span>
+<span class="fc" id="L60">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.CONFLICT);</span>
     }
 
     /**
@@ -68,11 +68,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
     public ResponseEntity&lt;ApiError&gt; handleResourceNotFoundException(
             ResourceNotFoundException ex, WebRequest request) {
 
-<span class="nc" id="L71">        ApiError apiError = createApiError(HttpStatus.NOT_FOUND, request);</span>
-<span class="nc" id="L72">        apiError.setCode(&quot;RESOURCE_NOT_FOUND&quot;);</span>
-<span class="nc" id="L73">        apiError.setMessage(ex.getMessage());</span>
+<span class="fc" id="L71">        ApiError apiError = createApiError(HttpStatus.NOT_FOUND, request);</span>
+<span class="fc" id="L72">        apiError.setCode(&quot;RESOURCE_NOT_FOUND&quot;);</span>
+<span class="fc" id="L73">        apiError.setMessage(ex.getMessage());</span>
 
-<span class="nc" id="L75">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.NOT_FOUND);</span>
+<span class="fc" id="L75">        return new ResponseEntity&lt;&gt;(apiError, HttpStatus.NOT_FOUND);</span>
     }
     
     /**
@@ -98,15 +98,15 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
      * Método de utilidad para crear y poblar un objeto ApiError básico.
      */
     private ApiError createApiError(HttpStatus status, WebRequest request) {
-<span class="nc" id="L101">        ApiError apiError = new ApiError();</span>
-<span class="nc" id="L102">        apiError.setTimestamp(LocalDateTime.now());</span>
-<span class="nc" id="L103">        apiError.setStatus(status.value());</span>
-<span class="nc" id="L104">        apiError.setError(status.getReasonPhrase());</span>
+<span class="fc" id="L101">        ApiError apiError = new ApiError();</span>
+<span class="fc" id="L102">        apiError.setTimestamp(LocalDateTime.now());</span>
+<span class="fc" id="L103">        apiError.setStatus(status.value());</span>
+<span class="fc" id="L104">        apiError.setError(status.getReasonPhrase());</span>
         // Extrae la ruta de la petición actual
-<span class="nc bnc" id="L106" title="All 2 branches missed.">        if (request instanceof ServletWebRequest servletWebRequest) {</span>
-<span class="nc" id="L107">            apiError.setPath(servletWebRequest.getRequest().getRequestURI());</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">        if (request instanceof ServletWebRequest servletWebRequest) {</span>
+<span class="fc" id="L107">            apiError.setPath(servletWebRequest.getRequest().getRequestURI());</span>
         }
-<span class="nc" id="L109">        return apiError;</span>
+<span class="fc" id="L109">        return apiError;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

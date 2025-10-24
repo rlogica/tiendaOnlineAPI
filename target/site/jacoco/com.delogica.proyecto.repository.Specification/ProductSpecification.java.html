@@ -15,7 +15,7 @@ import java.util.List;
  * Permite construir consultas dinámicas basadas en los filtros proporcionados.
  */
 @Component
-<span class="nc" id="L18">public class ProductSpecification {</span>
+<span class="fc" id="L18">public class ProductSpecification {</span>
 
     /**
      * Crea una especificación de JPA a partir de criterios de búsqueda opcionales.
@@ -24,21 +24,21 @@ import java.util.List;
      * @return un objeto Specification que puede ser usado por el repositorio.
      */
     public Specification&lt;Product&gt; findByCriteria(String name, Boolean active) {
-<span class="nc" id="L27">        return (root, query, criteriaBuilder) -&gt; {</span>
-<span class="nc" id="L28">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L27">        return (root, query, criteriaBuilder) -&gt; {</span>
+<span class="fc" id="L28">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
 
             // Añadir predicado para el filtro 'name' si se proporciona
-<span class="nc bnc" id="L31" title="All 2 branches missed.">            if (StringUtils.hasText(name)) {</span>
-<span class="nc" id="L32">                predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get(&quot;name&quot;)), &quot;%&quot; + name.toLowerCase() + &quot;%&quot;));</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">            if (StringUtils.hasText(name)) {</span>
+<span class="fc" id="L32">                predicates.add(criteriaBuilder.like(criteriaBuilder.lower(root.get(&quot;name&quot;)), &quot;%&quot; + name.toLowerCase() + &quot;%&quot;));</span>
             }
 
             // Añadir predicado para el filtro 'active' si se proporciona
-<span class="nc bnc" id="L36" title="All 2 branches missed.">            if (active != null) {</span>
-<span class="nc" id="L37">                predicates.add(criteriaBuilder.equal(root.get(&quot;active&quot;), active));</span>
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">            if (active != null) {</span>
+<span class="fc" id="L37">                predicates.add(criteriaBuilder.equal(root.get(&quot;active&quot;), active));</span>
             }
 
             // Combina todos los predicados con un AND lógico
-<span class="nc" id="L41">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
+<span class="fc" id="L41">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
         };
     }
 }

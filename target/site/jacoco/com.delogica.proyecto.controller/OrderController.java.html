@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,22 +25,33 @@ import com.delogica.proyecto.dto.Order.OrderStatusUpdateDto;
 import com.delogica.proyecto.mapper.OrderMapper;
 import com.delogica.proyecto.service.OrderService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
-
 
 @RestController
 @RequestMapping(&quot;${spring.basePath}/orders&quot;)
+@Tag(name = &quot;Pedidos&quot;, description = &quot;API para la gestión de pedidos de clientes&quot;)
 public class OrderController {
     private final OrderService orderService;
     private final OrderMapper orderMapper;
 
-<span class="nc" id="L37">    public OrderController(OrderService orderService, OrderMapper orderMapper) {</span>
-<span class="nc" id="L38">        this.orderService = orderService;</span>
-<span class="nc" id="L39">        this.orderMapper = orderMapper;</span>
-<span class="nc" id="L40">    }</span>
+<span class="fc" id="L43">    public OrderController(OrderService orderService, OrderMapper orderMapper) {</span>
+<span class="fc" id="L44">        this.orderService = orderService;</span>
+<span class="fc" id="L45">        this.orderMapper = orderMapper;</span>
+<span class="fc" id="L46">    }</span>
 
-    // Obtener todos los orders, de forma paginada y filtrada
+    @Operation(summary = &quot;Obtener lista paginada de pedidos&quot;,
+               description = &quot;Devuelve una lista paginada de pedidos, permitiendo filtrar por ID de cliente, rango de fechas (fromDate, toDate) y estado.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Lista de pedidos obtenida exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = Page.class)))
+    })
     @GetMapping
     public ResponseEntity&lt;Page&lt;OrderDto&gt;&gt; getOrders(
             @RequestParam(required = false) Long customerId,
@@ -48,42 +60,80 @@ public class OrderController {
             @RequestParam(required = false) OrderStatus status,
             Pageable pageable) {
 
-<span class="nc" id="L51">        Page&lt;Order&gt; orderPage = orderService.findAll(customerId, fromDate, toDate, status, pageable);</span>
-<span class="nc" id="L52">        Page&lt;OrderDto&gt; orderDtoPage = orderPage.map(orderMapper::toOrderDto);</span>
-<span class="nc" id="L53">        return new ResponseEntity&lt;&gt;(orderDtoPage, HttpStatus.OK);</span>
+<span class="fc" id="L63">        Page&lt;Order&gt; orderPage = orderService.findAll(customerId, fromDate, toDate, status, pageable);</span>
+<span class="fc" id="L64">        Page&lt;OrderDto&gt; orderDtoPage = orderPage.map(orderMapper::toOrderDto);</span>
+<span class="fc" id="L65">        return new ResponseEntity&lt;&gt;(orderDtoPage, HttpStatus.OK);</span>
     }
 
-    // Obtener order por id
+    @Operation(summary = &quot;Obtener un pedido por su ID&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Pedido encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = OrderDto.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Pedido no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @GetMapping(&quot;{orderId}&quot;)
     public ResponseEntity&lt;OrderDto&gt; getOrderById(@PathVariable Long orderId) {
-<span class="nc" id="L59">        Order order = orderService.findById(orderId);</span>
-<span class="nc" id="L60">        OrderDto orderDto = orderMapper.toOrderDto(order);</span>
-<span class="nc" id="L61">        return new ResponseEntity&lt;&gt;(orderDto, HttpStatus.OK);</span>
+<span class="nc" id="L79">        Order order = orderService.findById(orderId);</span>
+<span class="nc" id="L80">        OrderDto orderDto = orderMapper.toOrderDto(order);</span>
+<span class="nc" id="L81">        return new ResponseEntity&lt;&gt;(orderDto, HttpStatus.OK);</span>
     }
 
-    // Crear un nuevo pedido
+    @Operation(summary = &quot;Crear un nuevo pedido&quot;,
+               description = &quot;Crea un nuevo pedido para un cliente, validando stock y calculando totales.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;201&quot;, description = &quot;Pedido creado exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = OrderDto.class))),
+            @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Datos de entrada inválidos (fallo de validación)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Cliente, dirección o producto no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Conflicto de negocio (ej. stock insuficiente, producto inactivo, dirección no pertenece al cliente)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PostMapping
     public ResponseEntity&lt;OrderDto&gt; createOrder(@Valid @RequestBody OrderCreateDto createDto) {
         // Llama al servicio, que contiene toda la lógica de negocio.
-<span class="nc" id="L68">        Order newOrder = orderService.createOrder(createDto);</span>
+<span class="fc" id="L103">        Order newOrder = orderService.createOrder(createDto);</span>
         
         // Mapea la entidad Order devuelta a un OrderDto para la respuesta.
-<span class="nc" id="L71">        OrderDto responseDto = orderMapper.toOrderDto(newOrder);</span>
+<span class="fc" id="L106">        OrderDto responseDto = orderMapper.toOrderDto(newOrder);</span>
         
         // Devuelve la respuesta con el DTO y el código de estado correcto.
-<span class="nc" id="L74">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L109">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
 
-    // Actualizar estado de un pedido
+    @Operation(summary = &quot;Actualizar el estado de un pedido&quot;,
+               description = &quot;Permite cambiar el estado de un pedido siguiendo las transiciones válidas (CREATED -&gt; PAID/CANCELLED, PAID -&gt; SHIPPED/CANCELLED). Si se cancela, restaura el stock.&quot;)
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = &quot;200&quot;, description = &quot;Estado del pedido actualizado exitosamente&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = OrderDto.class))),
+            @ApiResponse(responseCode = &quot;400&quot;, description = &quot;Datos de entrada inválidos (ej. estado nulo)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;404&quot;, description = &quot;Pedido no encontrado&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class))),
+            @ApiResponse(responseCode = &quot;409&quot;, description = &quot;Conflicto de negocio (transición de estado inválida)&quot;,
+                         content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                           schema = @Schema(implementation = com.delogica.proyecto.exception.ApiError.class)))
+    })
     @PutMapping(&quot;{orderId}/status&quot;)
     public ResponseEntity&lt;OrderDto&gt; updateOrderStatus(
             @PathVariable Long orderId,
             @Valid @RequestBody OrderStatusUpdateDto updateDto) {
         
-<span class="nc" id="L83">        Order updatedOrder = orderService.updateOrderStatus(orderId, updateDto.getNewStatus());</span>
-<span class="nc" id="L84">        OrderDto responseDto = orderMapper.toOrderDto(updatedOrder);</span>
+<span class="fc" id="L133">        Order updatedOrder = orderService.updateOrderStatus(orderId, updateDto.getNewStatus());</span>
+<span class="fc" id="L134">        OrderDto responseDto = orderMapper.toOrderDto(updatedOrder);</span>
 
-<span class="nc" id="L86">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
+<span class="fc" id="L136">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
     }
     
 }

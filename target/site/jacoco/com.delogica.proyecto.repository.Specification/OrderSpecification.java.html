@@ -16,36 +16,36 @@ import java.util.List;
  * Clase que construye una Specification de JPA para filtrar pedidos dinámicamente.
  */
 @Component
-<span class="nc" id="L19">public class OrderSpecification {</span>
+<span class="fc" id="L19">public class OrderSpecification {</span>
 
     public Specification&lt;Order&gt; findByCriteria(Long customerId, LocalDateTime fromDate, LocalDateTime toDate, OrderStatus status) {
-<span class="nc" id="L22">        return (root, query, criteriaBuilder) -&gt; {</span>
-<span class="nc" id="L23">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L22">        return (root, query, criteriaBuilder) -&gt; {</span>
+<span class="fc" id="L23">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
 
             // 1. Filtro por ID de cliente
-<span class="nc bnc" id="L26" title="All 2 branches missed.">            if (customerId != null) {</span>
+<span class="pc bpc" id="L26" title="1 of 2 branches missed.">            if (customerId != null) {</span>
                 // Se necesita un JOIN para acceder a la tabla de clientes
-<span class="nc" id="L28">                Join&lt;Order, Customer&gt; customerJoin = root.join(&quot;customer&quot;);</span>
-<span class="nc" id="L29">                predicates.add(criteriaBuilder.equal(customerJoin.get(&quot;id&quot;), customerId));</span>
+<span class="fc" id="L28">                Join&lt;Order, Customer&gt; customerJoin = root.join(&quot;customer&quot;);</span>
+<span class="fc" id="L29">                predicates.add(criteriaBuilder.equal(customerJoin.get(&quot;id&quot;), customerId));</span>
             }
 
             // 2. Filtro por fecha de inicio (desde)
-<span class="nc bnc" id="L33" title="All 2 branches missed.">            if (fromDate != null) {</span>
+<span class="pc bpc" id="L33" title="1 of 2 branches missed.">            if (fromDate != null) {</span>
 <span class="nc" id="L34">                predicates.add(criteriaBuilder.greaterThanOrEqualTo(root.get(&quot;orderDate&quot;), fromDate));</span>
             }
 
             // 3. Filtro por fecha de fin (hasta)
-<span class="nc bnc" id="L38" title="All 2 branches missed.">            if (toDate != null) {</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">            if (toDate != null) {</span>
 <span class="nc" id="L39">                predicates.add(criteriaBuilder.lessThanOrEqualTo(root.get(&quot;orderDate&quot;), toDate));</span>
             }
 
             // 4. Filtro por estado del pedido
-<span class="nc bnc" id="L43" title="All 2 branches missed.">            if (status != null) {</span>
-<span class="nc" id="L44">                predicates.add(criteriaBuilder.equal(root.get(&quot;status&quot;), status));</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">            if (status != null) {</span>
+<span class="fc" id="L44">                predicates.add(criteriaBuilder.equal(root.get(&quot;status&quot;), status));</span>
             }
 
             // Se combinan todos los filtros con un 'AND'
-<span class="nc" id="L48">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
+<span class="fc" id="L48">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
         };
     }
 }

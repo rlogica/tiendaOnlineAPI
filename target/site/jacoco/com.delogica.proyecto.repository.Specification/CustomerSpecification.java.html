@@ -13,20 +13,20 @@ import java.util.List;
  * Clase que construye una Specification de JPA para filtrar clientes dinámicamente.
  */
 @Component
-<span class="nc" id="L16">public class CustomerSpecification {</span>
+<span class="fc" id="L16">public class CustomerSpecification {</span>
 
     public Specification&lt;Customer&gt; findByCriteria(String email) {
-<span class="nc" id="L19">        return (root, query, criteriaBuilder) -&gt; {</span>
-<span class="nc" id="L20">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L19">        return (root, query, criteriaBuilder) -&gt; {</span>
+<span class="fc" id="L20">            List&lt;Predicate&gt; predicates = new ArrayList&lt;&gt;();</span>
 
             // Si el parámetro 'email' tiene texto, añadimos un filtro 'LIKE'
-<span class="nc bnc" id="L23" title="All 2 branches missed.">            if (StringUtils.hasText(email)) {</span>
-<span class="nc" id="L24">                predicates.add(criteriaBuilder.like(</span>
-<span class="nc" id="L25">                    criteriaBuilder.lower(root.get(&quot;email&quot;)),</span>
-<span class="nc" id="L26">                    &quot;%&quot; + email.toLowerCase() + &quot;%&quot;</span>
+<span class="pc bpc" id="L23" title="1 of 2 branches missed.">            if (StringUtils.hasText(email)) {</span>
+<span class="fc" id="L24">                predicates.add(criteriaBuilder.like(</span>
+<span class="fc" id="L25">                    criteriaBuilder.lower(root.get(&quot;email&quot;)),</span>
+<span class="fc" id="L26">                    &quot;%&quot; + email.toLowerCase() + &quot;%&quot;</span>
                 ));
             }
-<span class="nc" id="L29">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
+<span class="fc" id="L29">            return criteriaBuilder.and(predicates.toArray(new Predicate[0]));</span>
         };
     }
 }

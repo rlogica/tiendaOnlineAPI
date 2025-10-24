@@ -1,5 +1,7 @@
 package com.delogica.proyecto.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -35,6 +37,8 @@ import jakarta.validation.Valid;
 @Tag(name = "Productos", description = "API para la gestión del catálogo de productos") // Etiqueta para agrupar en Swagger
 public class ProductController {
 
+    private static final Logger log = LoggerFactory.getLogger(ProductController.class);
+
     private final ProductService productService;
     private final ProductMapper productMapper;
 
@@ -55,10 +59,11 @@ public class ProductController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Boolean active,
             Pageable pageable) {
-
+        log.info("Recibiendo solicitud getProducts en ProductController");
         Page<Product> productPage = productService.findAll(name, active, pageable);
         Page<ProductDto> productDtoPage = productPage.map(productMapper::toProductDto);
 
+        log.info("Saliendo de ProductController");
         return new ResponseEntity<>(productDtoPage, HttpStatus.OK);
     }
 

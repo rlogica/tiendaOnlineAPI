@@ -19,10 +19,10 @@ public interface OrderItemMapper {
     OrderItemDto toOrderItemDto(OrderItem item);
 
     default BigDecimal calculateLineTotal(OrderItem item) {
-<span class="nc bnc" id="L22" title="All 4 branches missed.">        if (item.getUnitPrice() == null || item.getQuantity() == null) {</span>
+<span class="pc bpc" id="L22" title="2 of 4 branches missed.">        if (item.getUnitPrice() == null || item.getQuantity() == null) {</span>
 <span class="nc" id="L23">            return BigDecimal.ZERO;</span>
         }
-<span class="nc" id="L25">        return item.getUnitPrice().multiply(new BigDecimal(item.getQuantity()));</span>
+<span class="fc" id="L25">        return item.getUnitPrice().multiply(new BigDecimal(item.getQuantity()));</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

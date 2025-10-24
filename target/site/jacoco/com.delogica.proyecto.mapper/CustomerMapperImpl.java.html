@@ -10,79 +10,79 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
-    date = &quot;2025-10-23T16:30:14+0200&quot;,
+    date = &quot;2025-10-24T11:24:01+0200&quot;,
     comments = &quot;version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)&quot;
 )
 @Component
-<span class="nc" id="L17">public class CustomerMapperImpl implements CustomerMapper {</span>
+<span class="fc" id="L17">public class CustomerMapperImpl implements CustomerMapper {</span>
 
     @Autowired
     private AddressMapper addressMapper;
 
     @Override
     public CustomerDto toCustomerDto(Customer customer) {
-<span class="nc bnc" id="L24" title="All 2 branches missed.">        if ( customer == null ) {</span>
+<span class="pc bpc" id="L24" title="1 of 2 branches missed.">        if ( customer == null ) {</span>
 <span class="nc" id="L25">            return null;</span>
         }
 
-<span class="nc" id="L28">        CustomerDto customerDto = new CustomerDto();</span>
+<span class="fc" id="L28">        CustomerDto customerDto = new CustomerDto();</span>
 
-<span class="nc" id="L30">        customerDto.setId( customer.getId() );</span>
-<span class="nc" id="L31">        customerDto.setFullName( customer.getFullName() );</span>
-<span class="nc" id="L32">        customerDto.setEmail( customer.getEmail() );</span>
-<span class="nc" id="L33">        customerDto.setPhone( customer.getPhone() );</span>
-<span class="nc" id="L34">        customerDto.setAddresses( addressMapper.toAddressDtoList( customer.getAddresses() ) );</span>
-<span class="nc" id="L35">        customerDto.setCreatedAt( customer.getCreatedAt() );</span>
-<span class="nc" id="L36">        customerDto.setUpdatedAt( customer.getUpdatedAt() );</span>
+<span class="fc" id="L30">        customerDto.setId( customer.getId() );</span>
+<span class="fc" id="L31">        customerDto.setFullName( customer.getFullName() );</span>
+<span class="fc" id="L32">        customerDto.setEmail( customer.getEmail() );</span>
+<span class="fc" id="L33">        customerDto.setPhone( customer.getPhone() );</span>
+<span class="fc" id="L34">        customerDto.setAddresses( addressMapper.toAddressDtoList( customer.getAddresses() ) );</span>
+<span class="fc" id="L35">        customerDto.setCreatedAt( customer.getCreatedAt() );</span>
+<span class="fc" id="L36">        customerDto.setUpdatedAt( customer.getUpdatedAt() );</span>
 
-<span class="nc" id="L38">        return customerDto;</span>
+<span class="fc" id="L38">        return customerDto;</span>
     }
 
     @Override
     public Customer toCustomer(CustomerCreateDto createDto) {
-<span class="nc bnc" id="L43" title="All 2 branches missed.">        if ( createDto == null ) {</span>
+<span class="pc bpc" id="L43" title="1 of 2 branches missed.">        if ( createDto == null ) {</span>
 <span class="nc" id="L44">            return null;</span>
         }
 
-<span class="nc" id="L47">        Customer.CustomerBuilder customer = Customer.builder();</span>
+<span class="fc" id="L47">        Customer.CustomerBuilder customer = Customer.builder();</span>
 
-<span class="nc" id="L49">        customer.fullName( createDto.getFullName() );</span>
-<span class="nc" id="L50">        customer.email( createDto.getEmail() );</span>
-<span class="nc" id="L51">        customer.phone( createDto.getPhone() );</span>
+<span class="fc" id="L49">        customer.fullName( createDto.getFullName() );</span>
+<span class="fc" id="L50">        customer.email( createDto.getEmail() );</span>
+<span class="fc" id="L51">        customer.phone( createDto.getPhone() );</span>
 
-<span class="nc" id="L53">        return customer.build();</span>
+<span class="fc" id="L53">        return customer.build();</span>
     }
 
     @Override
     public Customer toCustomer(CustomerUpdateDto updateDto) {
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        if ( updateDto == null ) {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if ( updateDto == null ) {</span>
 <span class="nc" id="L59">            return null;</span>
         }
 
-<span class="nc" id="L62">        Customer.CustomerBuilder customer = Customer.builder();</span>
+<span class="fc" id="L62">        Customer.CustomerBuilder customer = Customer.builder();</span>
 
-<span class="nc" id="L64">        customer.fullName( updateDto.getFullName() );</span>
-<span class="nc" id="L65">        customer.email( updateDto.getEmail() );</span>
-<span class="nc" id="L66">        customer.phone( updateDto.getPhone() );</span>
+<span class="fc" id="L64">        customer.fullName( updateDto.getFullName() );</span>
+<span class="fc" id="L65">        customer.email( updateDto.getEmail() );</span>
+<span class="fc" id="L66">        customer.phone( updateDto.getPhone() );</span>
 
-<span class="nc" id="L68">        return customer.build();</span>
+<span class="fc" id="L68">        return customer.build();</span>
     }
 
     @Override
     public void updateCustomerFromEntity(Customer source, Customer target) {
-<span class="nc bnc" id="L73" title="All 2 branches missed.">        if ( source == null ) {</span>
+<span class="pc bpc" id="L73" title="1 of 2 branches missed.">        if ( source == null ) {</span>
 <span class="nc" id="L74">            return;</span>
         }
 
-<span class="nc bnc" id="L77" title="All 2 branches missed.">        if ( source.getFullName() != null ) {</span>
-<span class="nc" id="L78">            target.setFullName( source.getFullName() );</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if ( source.getFullName() != null ) {</span>
+<span class="fc" id="L78">            target.setFullName( source.getFullName() );</span>
         }
-<span class="nc bnc" id="L80" title="All 2 branches missed.">        if ( source.getEmail() != null ) {</span>
-<span class="nc" id="L81">            target.setEmail( source.getEmail() );</span>
+<span class="pc bpc" id="L80" title="1 of 2 branches missed.">        if ( source.getEmail() != null ) {</span>
+<span class="fc" id="L81">            target.setEmail( source.getEmail() );</span>
         }
-<span class="nc bnc" id="L83" title="All 2 branches missed.">        if ( source.getPhone() != null ) {</span>
+<span class="pc bpc" id="L83" title="1 of 2 branches missed.">        if ( source.getPhone() != null ) {</span>
 <span class="nc" id="L84">            target.setPhone( source.getPhone() );</span>
         }
-<span class="nc" id="L86">    }</span>
+<span class="fc" id="L86">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -9,88 +9,88 @@ import org.springframework.stereotype.Component;
 
 @Generated(
     value = &quot;org.mapstruct.ap.MappingProcessor&quot;,
-    date = &quot;2025-10-23T16:30:15+0200&quot;,
+    date = &quot;2025-10-24T11:24:01+0200&quot;,
     comments = &quot;version: 1.5.5.Final, compiler: javac, environment: Java 17.0.16 (Eclipse Adoptium)&quot;
 )
 @Component
-<span class="nc" id="L16">public class ProductMapperImpl implements ProductMapper {</span>
+<span class="fc" id="L16">public class ProductMapperImpl implements ProductMapper {</span>
 
     @Override
     public ProductDto toProductDto(Product product) {
-<span class="nc bnc" id="L20" title="All 2 branches missed.">        if ( product == null ) {</span>
+<span class="pc bpc" id="L20" title="1 of 2 branches missed.">        if ( product == null ) {</span>
 <span class="nc" id="L21">            return null;</span>
         }
 
-<span class="nc" id="L24">        ProductDto productDto = new ProductDto();</span>
+<span class="fc" id="L24">        ProductDto productDto = new ProductDto();</span>
 
-<span class="nc" id="L26">        productDto.setId( product.getId() );</span>
-<span class="nc" id="L27">        productDto.setSku( product.getSku() );</span>
-<span class="nc" id="L28">        productDto.setName( product.getName() );</span>
-<span class="nc" id="L29">        productDto.setDescription( product.getDescription() );</span>
-<span class="nc" id="L30">        productDto.setPrice( product.getPrice() );</span>
-<span class="nc" id="L31">        productDto.setStock( product.getStock() );</span>
-<span class="nc" id="L32">        productDto.setActive( product.isActive() );</span>
-<span class="nc" id="L33">        productDto.setCreatedAt( product.getCreatedAt() );</span>
-<span class="nc" id="L34">        productDto.setUpdatedAt( product.getUpdatedAt() );</span>
+<span class="fc" id="L26">        productDto.setId( product.getId() );</span>
+<span class="fc" id="L27">        productDto.setSku( product.getSku() );</span>
+<span class="fc" id="L28">        productDto.setName( product.getName() );</span>
+<span class="fc" id="L29">        productDto.setDescription( product.getDescription() );</span>
+<span class="fc" id="L30">        productDto.setPrice( product.getPrice() );</span>
+<span class="fc" id="L31">        productDto.setStock( product.getStock() );</span>
+<span class="fc" id="L32">        productDto.setActive( product.isActive() );</span>
+<span class="fc" id="L33">        productDto.setCreatedAt( product.getCreatedAt() );</span>
+<span class="fc" id="L34">        productDto.setUpdatedAt( product.getUpdatedAt() );</span>
 
-<span class="nc" id="L36">        return productDto;</span>
+<span class="fc" id="L36">        return productDto;</span>
     }
 
     @Override
     public Product toProduct(ProductCreateDto productCreateDto) {
-<span class="nc bnc" id="L41" title="All 2 branches missed.">        if ( productCreateDto == null ) {</span>
+<span class="pc bpc" id="L41" title="1 of 2 branches missed.">        if ( productCreateDto == null ) {</span>
 <span class="nc" id="L42">            return null;</span>
         }
 
-<span class="nc" id="L45">        Product.ProductBuilder product = Product.builder();</span>
+<span class="fc" id="L45">        Product.ProductBuilder product = Product.builder();</span>
 
-<span class="nc" id="L47">        product.sku( productCreateDto.getSku() );</span>
-<span class="nc" id="L48">        product.name( productCreateDto.getName() );</span>
-<span class="nc" id="L49">        product.description( productCreateDto.getDescription() );</span>
-<span class="nc" id="L50">        product.price( productCreateDto.getPrice() );</span>
-<span class="nc" id="L51">        product.stock( productCreateDto.getStock() );</span>
+<span class="fc" id="L47">        product.sku( productCreateDto.getSku() );</span>
+<span class="fc" id="L48">        product.name( productCreateDto.getName() );</span>
+<span class="fc" id="L49">        product.description( productCreateDto.getDescription() );</span>
+<span class="fc" id="L50">        product.price( productCreateDto.getPrice() );</span>
+<span class="fc" id="L51">        product.stock( productCreateDto.getStock() );</span>
 
-<span class="nc" id="L53">        return product.build();</span>
+<span class="fc" id="L53">        return product.build();</span>
     }
 
     @Override
     public Product toProduct(ProductUpdateDto productUpdateDto) {
-<span class="nc bnc" id="L58" title="All 2 branches missed.">        if ( productUpdateDto == null ) {</span>
+<span class="pc bpc" id="L58" title="1 of 2 branches missed.">        if ( productUpdateDto == null ) {</span>
 <span class="nc" id="L59">            return null;</span>
         }
 
-<span class="nc" id="L62">        Product.ProductBuilder product = Product.builder();</span>
+<span class="fc" id="L62">        Product.ProductBuilder product = Product.builder();</span>
 
-<span class="nc" id="L64">        product.name( productUpdateDto.getName() );</span>
-<span class="nc" id="L65">        product.description( productUpdateDto.getDescription() );</span>
-<span class="nc" id="L66">        product.price( productUpdateDto.getPrice() );</span>
-<span class="nc" id="L67">        product.stock( productUpdateDto.getStock() );</span>
-<span class="nc bnc" id="L68" title="All 2 branches missed.">        if ( productUpdateDto.getActive() != null ) {</span>
-<span class="nc" id="L69">            product.active( productUpdateDto.getActive() );</span>
+<span class="fc" id="L64">        product.name( productUpdateDto.getName() );</span>
+<span class="fc" id="L65">        product.description( productUpdateDto.getDescription() );</span>
+<span class="fc" id="L66">        product.price( productUpdateDto.getPrice() );</span>
+<span class="fc" id="L67">        product.stock( productUpdateDto.getStock() );</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if ( productUpdateDto.getActive() != null ) {</span>
+<span class="fc" id="L69">            product.active( productUpdateDto.getActive() );</span>
         }
 
-<span class="nc" id="L72">        return product.build();</span>
+<span class="fc" id="L72">        return product.build();</span>
     }
 
     @Override
     public void updateProductFromEntity(Product source, Product target) {
-<span class="nc bnc" id="L77" title="All 2 branches missed.">        if ( source == null ) {</span>
+<span class="pc bpc" id="L77" title="1 of 2 branches missed.">        if ( source == null ) {</span>
 <span class="nc" id="L78">            return;</span>
         }
 
-<span class="nc bnc" id="L81" title="All 2 branches missed.">        if ( source.getName() != null ) {</span>
-<span class="nc" id="L82">            target.setName( source.getName() );</span>
+<span class="fc bfc" id="L81" title="All 2 branches covered.">        if ( source.getName() != null ) {</span>
+<span class="fc" id="L82">            target.setName( source.getName() );</span>
         }
-<span class="nc bnc" id="L84" title="All 2 branches missed.">        if ( source.getDescription() != null ) {</span>
+<span class="pc bpc" id="L84" title="1 of 2 branches missed.">        if ( source.getDescription() != null ) {</span>
 <span class="nc" id="L85">            target.setDescription( source.getDescription() );</span>
         }
-<span class="nc bnc" id="L87" title="All 2 branches missed.">        if ( source.getPrice() != null ) {</span>
+<span class="pc bpc" id="L87" title="1 of 2 branches missed.">        if ( source.getPrice() != null ) {</span>
 <span class="nc" id="L88">            target.setPrice( source.getPrice() );</span>
         }
-<span class="nc bnc" id="L90" title="All 2 branches missed.">        if ( source.getStock() != null ) {</span>
-<span class="nc" id="L91">            target.setStock( source.getStock() );</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if ( source.getStock() != null ) {</span>
+<span class="fc" id="L91">            target.setStock( source.getStock() );</span>
         }
-<span class="nc" id="L93">        target.setActive( source.isActive() );</span>
-<span class="nc" id="L94">    }</span>
+<span class="fc" id="L93">        target.setActive( source.isActive() );</span>
+<span class="fc" id="L94">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -49,7 +49,12 @@ logging:
     # Nivel general
     root: INFO
     # Nivel específico para tus paquetes
-    com.delogica.proyecto: DEBUG # Más detalle en tu código durante desarrollo
+    com.delogica.proyecto: DEBUG # Más detalle en el código durante desarrollo
     # Nivel para Hibernate SQL
     org.hibernate.SQL: DEBUG # Equivalente a show-sql=true pero más controlable
     org.hibernate.type.descriptor.sql: TRACE # Para ver parámetros ? en logs SQL
+  pattern:
+    # Ejemplo de patrón que incluye el traceId del MDC
+    # %d: Fecha/Hora, %thread: Hilo, %-5level: Nivel, %logger{36}: Nombre clase (corto), %X{traceId}: Valor de MDC con clave 'traceId', %msg: Mensaje, %n: Salto línea
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [%X{traceId:-NO-ID}] - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} [%X{traceId:-NO-ID}] - %msg%n"
