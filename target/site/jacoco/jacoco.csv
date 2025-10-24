@@ -8,9 +8,9 @@ proyecto,com.delogica.proyecto.mapper,CustomerMapperImpl,11,106,7,7,5,30,7,5,0,5
 proyecto,com.delogica.proyecto.mapper,OrderItemMapperImpl,8,55,4,4,4,19,4,3,0,3
 proyecto,com.delogica.proyecto.mapper,OrderItemMapper,2,16,2,2,1,2,2,1,0,1
 proyecto,com.delogica.proyecto.mapper,OrderMapperImpl,16,105,8,10,8,29,8,6,0,5
-proyecto,com.delogica.proyecto.service,ProductService,0,262,0,6,0,60,0,14,0,11
-proyecto,com.delogica.proyecto.service,OrderService,24,298,10,22,4,65,10,16,1,8
-proyecto,com.delogica.proyecto.service,CustomerService,0,230,1,7,0,50,1,18,0,15
+proyecto,com.delogica.proyecto.service,ProductService,0,237,0,6,0,63,0,14,0,11
+proyecto,com.delogica.proyecto.service,OrderService,33,364,10,22,7,81,10,18,1,10
+proyecto,com.delogica.proyecto.service,CustomerService,0,358,1,7,0,91,1,21,0,18
 proyecto,com.delogica.proyecto.repository.Specification,ProductSpecification,0,46,2,2,0,8,2,3,0,3
 proyecto,com.delogica.proyecto.repository.Specification,CustomerSpecification,0,34,1,1,0,8,1,3,0,3
 proyecto,com.delogica.proyecto.repository.Specification,OrderSpecification,18,51,4,4,2,11,4,3,0,3
@@ -19,6 +19,6 @@ proyecto,com.delogica.proyecto.exception,BusinessRuleException,5,4,0,0,2,2,1,1,1
 proyecto,com.delogica.proyecto.exception,ApiError,4,52,0,0,2,22,1,15,1,15
 proyecto,com.delogica.proyecto.exception,ResourceNotFoundException,0,4,0,0,0,2,0,1,0,1
 proyecto,com.delogica.proyecto,App,5,7,0,0,2,3,1,2,1,2
-proyecto,com.delogica.proyecto.controller,ProductController,0,109,0,0,0,23,0,7,0,7
-proyecto,com.delogica.proyecto.controller,CustomerController,0,147,0,0,0,29,0,8,0,8
-proyecto,com.delogica.proyecto.controller,OrderController,16,67,0,0,3,13,1,4,1,4
+proyecto,com.delogica.proyecto.controller,ProductController,0,133,0,0,0,31,0,7,0,7
+proyecto,com.delogica.proyecto.controller,CustomerController,0,193,0,0,0,44,0,9,0,9
+proyecto,com.delogica.proyecto.controller,OrderController,22,89,0,0,5,20,1,5,1,5

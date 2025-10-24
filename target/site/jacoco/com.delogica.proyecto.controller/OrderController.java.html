@@ -2,6 +2,8 @@
 
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,16 +36,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping(&quot;${spring.basePath}/orders&quot;)
+@RequestMapping(&quot;/orders&quot;)
 @Tag(name = &quot;Pedidos&quot;, description = &quot;API para la gestión de pedidos de clientes&quot;)
 public class OrderController {
+
+<span class="fc" id="L43">    private static final Logger log = LoggerFactory.getLogger(OrderController.class);</span>
+
     private final OrderService orderService;
     private final OrderMapper orderMapper;
 
-<span class="fc" id="L43">    public OrderController(OrderService orderService, OrderMapper orderMapper) {</span>
-<span class="fc" id="L44">        this.orderService = orderService;</span>
-<span class="fc" id="L45">        this.orderMapper = orderMapper;</span>
-<span class="fc" id="L46">    }</span>
+<span class="fc" id="L48">    public OrderController(OrderService orderService, OrderMapper orderMapper) {</span>
+<span class="fc" id="L49">        this.orderService = orderService;</span>
+<span class="fc" id="L50">        this.orderMapper = orderMapper;</span>
+<span class="fc" id="L51">    }</span>
 
     @Operation(summary = &quot;Obtener lista paginada de pedidos&quot;,
                description = &quot;Devuelve una lista paginada de pedidos, permitiendo filtrar por ID de cliente, rango de fechas (fromDate, toDate) y estado.&quot;)
@@ -59,10 +64,11 @@ public class OrderController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime toDate,
             @RequestParam(required = false) OrderStatus status,
             Pageable pageable) {
-
-<span class="fc" id="L63">        Page&lt;Order&gt; orderPage = orderService.findAll(customerId, fromDate, toDate, status, pageable);</span>
-<span class="fc" id="L64">        Page&lt;OrderDto&gt; orderDtoPage = orderPage.map(orderMapper::toOrderDto);</span>
-<span class="fc" id="L65">        return new ResponseEntity&lt;&gt;(orderDtoPage, HttpStatus.OK);</span>
+<span class="fc" id="L67">        log.info(&quot;OrderController.getOrders - INICIO&quot;);</span>
+<span class="fc" id="L68">        Page&lt;Order&gt; orderPage = orderService.findAll(customerId, fromDate, toDate, status, pageable);</span>
+<span class="fc" id="L69">        Page&lt;OrderDto&gt; orderDtoPage = orderPage.map(orderMapper::toOrderDto);</span>
+<span class="fc" id="L70">        log.info(&quot;OrderController.getOrders - FIN&quot;);</span>
+<span class="fc" id="L71">        return new ResponseEntity&lt;&gt;(orderDtoPage, HttpStatus.OK);</span>
     }
 
     @Operation(summary = &quot;Obtener un pedido por su ID&quot;)
@@ -76,9 +82,11 @@ public class OrderController {
     })
     @GetMapping(&quot;{orderId}&quot;)
     public ResponseEntity&lt;OrderDto&gt; getOrderById(@PathVariable Long orderId) {
-<span class="nc" id="L79">        Order order = orderService.findById(orderId);</span>
-<span class="nc" id="L80">        OrderDto orderDto = orderMapper.toOrderDto(order);</span>
-<span class="nc" id="L81">        return new ResponseEntity&lt;&gt;(orderDto, HttpStatus.OK);</span>
+<span class="nc" id="L85">        log.info(&quot;OrderController.getOrderById - INICIO&quot;);</span>
+<span class="nc" id="L86">        Order order = orderService.findById(orderId);</span>
+<span class="nc" id="L87">        OrderDto orderDto = orderMapper.toOrderDto(order);</span>
+<span class="nc" id="L88">        log.info(&quot;OrderController.getOrderById - FIN&quot;);</span>
+<span class="nc" id="L89">        return new ResponseEntity&lt;&gt;(orderDto, HttpStatus.OK);</span>
     }
 
     @Operation(summary = &quot;Crear un nuevo pedido&quot;,
@@ -99,14 +107,16 @@ public class OrderController {
     })
     @PostMapping
     public ResponseEntity&lt;OrderDto&gt; createOrder(@Valid @RequestBody OrderCreateDto createDto) {
+<span class="fc" id="L110">        log.info(&quot;OrderController.createOrder - INICIO&quot;);</span>
         // Llama al servicio, que contiene toda la lógica de negocio.
-<span class="fc" id="L103">        Order newOrder = orderService.createOrder(createDto);</span>
+<span class="fc" id="L112">        Order newOrder = orderService.createOrder(createDto);</span>
         
         // Mapea la entidad Order devuelta a un OrderDto para la respuesta.
-<span class="fc" id="L106">        OrderDto responseDto = orderMapper.toOrderDto(newOrder);</span>
+<span class="fc" id="L115">        OrderDto responseDto = orderMapper.toOrderDto(newOrder);</span>
         
+<span class="fc" id="L117">        log.info(&quot;OrderController.createOrder - FIN&quot;);</span>
         // Devuelve la respuesta con el DTO y el código de estado correcto.
-<span class="fc" id="L109">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L119">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
 
     @Operation(summary = &quot;Actualizar el estado de un pedido&quot;,
@@ -129,11 +139,12 @@ public class OrderController {
     public ResponseEntity&lt;OrderDto&gt; updateOrderStatus(
             @PathVariable Long orderId,
             @Valid @RequestBody OrderStatusUpdateDto updateDto) {
-        
-<span class="fc" id="L133">        Order updatedOrder = orderService.updateOrderStatus(orderId, updateDto.getNewStatus());</span>
-<span class="fc" id="L134">        OrderDto responseDto = orderMapper.toOrderDto(updatedOrder);</span>
+<span class="fc" id="L142">        log.info(&quot;OrderController.updateOrderStatus - INICIO&quot;);</span>
+<span class="fc" id="L143">        Order updatedOrder = orderService.updateOrderStatus(orderId, updateDto.getNewStatus());</span>
+<span class="fc" id="L144">        OrderDto responseDto = orderMapper.toOrderDto(updatedOrder);</span>
 
-<span class="fc" id="L136">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
+<span class="fc" id="L146">        log.info(&quot;OrderController.updateOrderStatus - FIN&quot;);</span>
+<span class="fc" id="L147">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
     }
     
 }

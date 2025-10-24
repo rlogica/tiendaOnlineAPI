@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CustomerController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">proyecto</a> &gt; <a href="index.source.html" class="el_package">com.delogica.proyecto.controller</a> &gt; <span class="el_source">CustomerController.java</span></div><h1>CustomerController.java</h1><pre class="source lang-java linenums">package com.delogica.proyecto.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -35,19 +37,21 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping(&quot;${spring.basePath}/customers&quot;)
+@RequestMapping(&quot;/customers&quot;)
 @Tag(name = &quot;Clientes y Direcciones&quot;, description = &quot;API para la gestión de clientes y sus direcciones&quot;)
 public class CustomerController {
+
+<span class="fc" id="L44">     private static final Logger log = LoggerFactory.getLogger(CustomerController.class);</span>
 
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
     private final AddressMapper addressMapper;
 
-<span class="fc" id="L46">    public CustomerController(CustomerService customerService, CustomerMapper customerMapper, AddressMapper addressMapper){</span>
-<span class="fc" id="L47">        this.customerService = customerService;</span>
-<span class="fc" id="L48">        this.customerMapper = customerMapper;</span>
-<span class="fc" id="L49">        this.addressMapper = addressMapper;</span>
-<span class="fc" id="L50">    }</span>
+<span class="fc" id="L50">    public CustomerController(CustomerService customerService, CustomerMapper customerMapper, AddressMapper addressMapper){</span>
+<span class="fc" id="L51">        this.customerService = customerService;</span>
+<span class="fc" id="L52">        this.customerMapper = customerMapper;</span>
+<span class="fc" id="L53">        this.addressMapper = addressMapper;</span>
+<span class="fc" id="L54">    }</span>
 
     @Operation(summary = &quot;Obtener lista paginada de clientes&quot;,
                description = &quot;Devuelve una lista paginada de clientes, permitiendo filtrar por email (parcial, case-insensitive).&quot;)
@@ -60,11 +64,13 @@ public class CustomerController {
     public ResponseEntity&lt;Page&lt;CustomerDto&gt;&gt; getCustomers(
             @RequestParam(required = false) String email,
             Pageable pageable) {
+<span class="fc" id="L67">        log.info(&quot;CustomerController.getCustomers - INICIO&quot;);</span>
         // Obtener la página de entidades Customer
-<span class="fc" id="L64">        Page&lt;Customer&gt; customerPage = customerService.findAll(email, pageable);</span>
+<span class="fc" id="L69">        Page&lt;Customer&gt; customerPage = customerService.findAll(email, pageable);</span>
         // Convertir la Page&lt;Customer&gt; a una Page&lt;CustomerDto&gt;
-<span class="fc" id="L66">        Page&lt;CustomerDto&gt; customerDtoPage = customerPage.map(customerMapper::toCustomerDto);</span>
-<span class="fc" id="L67">        return new ResponseEntity&lt;&gt;(customerDtoPage, HttpStatus.OK);</span>
+<span class="fc" id="L71">        Page&lt;CustomerDto&gt; customerDtoPage = customerPage.map(customerMapper::toCustomerDto);</span>
+<span class="fc" id="L72">        log.info(&quot;CustomerController.getCustomers - FIN&quot;);</span>
+<span class="fc" id="L73">        return new ResponseEntity&lt;&gt;(customerDtoPage, HttpStatus.OK);</span>
     }
 
     @Operation(summary = &quot;Obtener un cliente por su ID&quot;)
@@ -78,9 +84,11 @@ public class CustomerController {
     })
     @GetMapping(&quot;/{customerId}&quot;)
     public ResponseEntity&lt;CustomerDto&gt; getCustomerById(@PathVariable Long customerId) {
-<span class="fc" id="L81">        Customer customer = customerService.findById(customerId);</span>
-<span class="fc" id="L82">        CustomerDto customerDto = customerMapper.toCustomerDto(customer);</span>
-<span class="fc" id="L83">        return new ResponseEntity&lt;&gt;(customerDto, HttpStatus.OK);</span>
+<span class="fc" id="L87">        log.info(&quot;CustomerController.getCustomerById - INICIO&quot;);</span>
+<span class="fc" id="L88">        Customer customer = customerService.findById(customerId);</span>
+<span class="fc" id="L89">        CustomerDto customerDto = customerMapper.toCustomerDto(customer);</span>
+<span class="fc" id="L90">        log.info(&quot;CustomerController.getCustomerById - FIN&quot;);</span>
+<span class="fc" id="L91">        return new ResponseEntity&lt;&gt;(customerDto, HttpStatus.OK);</span>
     }
     
 
@@ -100,16 +108,18 @@ public class CustomerController {
     @PostMapping
     //! @Valid aplica las validaciones definidas en CustomerCreateDto
     public ResponseEntity&lt;CustomerDto&gt; createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
+<span class="fc" id="L111">        log.info(&quot;CustomerController.createCustomer - INICIO&quot;);</span>
         // Mapear el DTO a las dos entidades por separado
-<span class="fc" id="L104">        Customer customer = customerMapper.toCustomer(customerCreateDto);</span>
-<span class="fc" id="L105">        Address address = addressMapper.toAddress(customerCreateDto.getAddress());</span>
+<span class="fc" id="L113">        Customer customer = customerMapper.toCustomer(customerCreateDto);</span>
+<span class="fc" id="L114">        Address address = addressMapper.toAddress(customerCreateDto.getAddress());</span>
         
         // Llamar al servicio con ambas entidades
-<span class="fc" id="L108">        Customer createdCustomer = customerService.createCustomer(customer, address);</span>
+<span class="fc" id="L117">        Customer createdCustomer = customerService.createCustomer(customer, address);</span>
         
         // Mapear el resultado para la respuesta
-<span class="fc" id="L111">        CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);</span>
-<span class="fc" id="L112">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L120">        CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);</span>
+<span class="fc" id="L121">        log.info(&quot;CustomerController.createCustomer - FIN&quot;);</span>
+<span class="fc" id="L122">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
 
        
@@ -129,10 +139,12 @@ public class CustomerController {
     public ResponseEntity&lt;AddressDto&gt; createAddress(
             @PathVariable Long customerId,
             @Valid @RequestBody AddressCreateDto addressCreateDto) {
-<span class="fc" id="L132">        Address newAddress = addressMapper.toAddress(addressCreateDto);</span>
-<span class="fc" id="L133">        Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);</span>
-<span class="fc" id="L134">        AddressDto responseDto = addressMapper.toAddressDto(savedAddress);</span>
-<span class="fc" id="L135">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L142">        log.info(&quot;CustomerController.createAddress - INICIO&quot;);</span>
+<span class="fc" id="L143">        Address newAddress = addressMapper.toAddress(addressCreateDto);</span>
+<span class="fc" id="L144">        Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);</span>
+<span class="fc" id="L145">        AddressDto responseDto = addressMapper.toAddressDto(savedAddress);</span>
+<span class="fc" id="L146">        log.info(&quot;CustomerController.createAddress - FIN&quot;);</span>
+<span class="fc" id="L147">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.CREATED);</span>
     }
     
 
@@ -156,11 +168,13 @@ public class CustomerController {
     public ResponseEntity&lt;CustomerDto&gt; updateCustomer
             (@PathVariable Long customerId,
             @Valid @RequestBody CustomerUpdateDto customerUpdateDto) {
-<span class="fc" id="L159">        Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);</span>
-<span class="fc" id="L160">        Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);</span>
-<span class="fc" id="L161">        CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);</span>
+<span class="fc" id="L171">        log.info(&quot;CustomerController.updateCustomer - INICIO&quot;);</span>
+<span class="fc" id="L172">        Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);</span>
+<span class="fc" id="L173">        Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);</span>
+<span class="fc" id="L174">        CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);</span>
 
-<span class="fc" id="L163">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
+<span class="fc" id="L176">        log.info(&quot;CustomerController.updateCustomer - FIN&quot;);</span>
+<span class="fc" id="L177">        return new ResponseEntity&lt;&gt;(responseDto, HttpStatus.OK);</span>
     }
     
 
@@ -178,12 +192,13 @@ public class CustomerController {
     public ResponseEntity&lt;AddressDto&gt; setDefaultAddress(
             @PathVariable Long customerId,
             @PathVariable Long addressId) {
-        
-<span class="fc" id="L182">        Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);</span>
+<span class="fc" id="L195">        log.info(&quot;CustomerController.setDefaultAddress - INICIO&quot;);</span>
+<span class="fc" id="L196">        Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);</span>
 
-<span class="fc" id="L184">        AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);</span>
+<span class="fc" id="L198">        AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);</span>
         
-<span class="fc" id="L186">        return new ResponseEntity&lt;&gt;(addressDto, HttpStatus.OK);</span>
+<span class="fc" id="L200">        log.info(&quot;CustomerController.setDefaultAddress - FIN&quot;);</span>
+<span class="fc" id="L201">        return new ResponseEntity&lt;&gt;(addressDto, HttpStatus.OK);</span>
     }
     
 
@@ -200,8 +215,10 @@ public class CustomerController {
     })
     @DeleteMapping(&quot;/{customerId}&quot;)
     public ResponseEntity&lt;Void&gt; deleteCustomerById(@PathVariable Long customerId) {
-<span class="fc" id="L203">        customerService.deleteById(customerId);</span>
-<span class="fc" id="L204">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
+<span class="fc" id="L218">        log.info(&quot;CustomerController.deleteCustomerById - INICIO&quot;);</span>
+<span class="fc" id="L219">        customerService.deleteById(customerId);</span>
+<span class="fc" id="L220">        log.info(&quot;CustomerController.deleteCustomerById - FIN&quot;);</span>
+<span class="fc" id="L221">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

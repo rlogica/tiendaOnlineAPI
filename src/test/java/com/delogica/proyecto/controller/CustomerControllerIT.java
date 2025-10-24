@@ -1,11 +1,17 @@
 package com.delogica.proyecto.controller;
 
-import com.delogica.proyecto.domain.*;
-import com.delogica.proyecto.dto.Address.AddressCreateDto;
-import com.delogica.proyecto.dto.Customer.CustomerCreateDto;
-import com.delogica.proyecto.dto.Customer.CustomerUpdateDto;
-import com.delogica.proyecto.repository.*;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,20 +22,30 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.delogica.proyecto.domain.Address;
+import com.delogica.proyecto.domain.Customer;
+import com.delogica.proyecto.domain.Order;
+import com.delogica.proyecto.domain.OrderStatus;
+import com.delogica.proyecto.dto.Address.AddressCreateDto;
+import com.delogica.proyecto.dto.Customer.CustomerCreateDto;
+import com.delogica.proyecto.dto.Customer.CustomerUpdateDto;
+import com.delogica.proyecto.repository.AddressRepository;
+import com.delogica.proyecto.repository.CustomerRepository;
+import com.delogica.proyecto.repository.OrderItemRepository;
+import com.delogica.proyecto.repository.OrderRepository;
+import com.delogica.proyecto.repository.ProductRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Pruebas de integración para CustomerController.
@@ -84,7 +100,7 @@ class CustomerControllerIT {
     void testCreateCustomer_ValidationFails_OnEmptyDto() throws Exception {
         CustomerCreateDto createDto = new CustomerCreateDto();
 
-        mockMvc.perform(post("/api/customers")
+        mockMvc.perform(post("/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isBadRequest())
@@ -109,7 +125,7 @@ class CustomerControllerIT {
         createDto.setPhone("555-1234");
         createDto.setAddress(addressInfo);
 
-        mockMvc.perform(post("/api/customers")
+        mockMvc.perform(post("/customers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isCreated())
@@ -135,7 +151,7 @@ class CustomerControllerIT {
         customerRepository.save(Customer.builder().fullName("Charlie Alice").email("charliealice@sample.com").build());
 
         // Act & Assert: Buscar clientes con 'Alice' en el email, paginado
-        mockMvc.perform(get("/api/customers")
+        mockMvc.perform(get("/customers")
                         .param("email", "alice")
                         .param("page", "0")
                         .param("size", "1")
@@ -153,7 +169,7 @@ class CustomerControllerIT {
     void testGetCustomerById_Found() throws Exception {
         Customer customer = customerRepository.save(Customer.builder().fullName("Test Customer").email("test@get.com").build());
 
-        mockMvc.perform(get("/api/customers/{id}", customer.getId()))
+        mockMvc.perform(get("/customers/{id}", customer.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(customer.getId().intValue())))
                 .andExpect(jsonPath("$.fullName", is("Test Customer")));
@@ -162,7 +178,7 @@ class CustomerControllerIT {
     @Test
     @DisplayName("GET /customers/{id} - Debería devolver 404 si no existe")
     void testGetCustomerById_NotFound() throws Exception {
-        mockMvc.perform(get("/api/customers/{id}", 999L)) // ID inexistente
+        mockMvc.perform(get("/customers/{id}", 999L)) // ID inexistente
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code", is("RESOURCE_NOT_FOUND")));
     }
@@ -176,7 +192,7 @@ class CustomerControllerIT {
         updateDto.setFullName("New Name");
         updateDto.setEmail("new@email.com"); // Dejar el phone nulo
 
-        mockMvc.perform(put("/api/customers/{id}", customer.getId())
+        mockMvc.perform(put("/customers/{id}", customer.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
@@ -202,7 +218,7 @@ class CustomerControllerIT {
         orderRepository.save(Order.builder().customer(customer).shippingAddress(address).orderDate(LocalDateTime.now()).status(OrderStatus.CREATED).total(BigDecimal.ZERO).build()); 
 
         // Act & Assert
-        mockMvc.perform(delete("/api/customers/{id}", customer.getId()))
+        mockMvc.perform(delete("/customers/{id}", customer.getId()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code", is("BUSINESS_RULE_VIOLATION")))
                 // --- MENSAJE ACTUALIZADO ---
@@ -218,7 +234,7 @@ class CustomerControllerIT {
         // NO crear pedidos
 
         // Act & Assert: El delete debe ser exitoso (204)
-        mockMvc.perform(delete("/api/customers/{id}", customer.getId()))
+        mockMvc.perform(delete("/customers/{id}", customer.getId()))
                 .andExpect(status().isNoContent());
 
         // Verify que el cliente y su dirección fueron borrados
@@ -235,7 +251,7 @@ class CustomerControllerIT {
         Customer customer = customerRepository.save(Customer.builder().fullName("Test Customer").email("addr@test.com").build());
         AddressCreateDto createDto = new AddressCreateDto();
 
-        mockMvc.perform(post("/api/customers/{id}/addresses", customer.getId())
+        mockMvc.perform(post("/customers/{id}/addresses", customer.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isBadRequest())
@@ -275,7 +291,7 @@ class CustomerControllerIT {
         createDto.setDefaultAddress(true); // Marcar la nueva como default
 
         // Act
-        mockMvc.perform(post("/api/customers/{id}/addresses", customer.getId())
+        mockMvc.perform(post("/customers/{id}/addresses", customer.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 // Assert
@@ -304,7 +320,7 @@ class CustomerControllerIT {
         Address newDefault = addressRepository.save(Address.builder().customer(customer).line1("New Addr").city("New City").postalCode("New PC").country("New Co").isDefault(false).build()); // No es default aún
 
         // Act
-        mockMvc.perform(put("/api/customers/{id}/addresses/{addrId}/default", customer.getId(), newDefault.getId()))
+        mockMvc.perform(put("/customers/{id}/addresses/{addrId}/default", customer.getId(), newDefault.getId()))
                 // Assert
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(newDefault.getId().intValue())))

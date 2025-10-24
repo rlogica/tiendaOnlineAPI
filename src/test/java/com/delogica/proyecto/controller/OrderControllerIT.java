@@ -110,7 +110,7 @@ class OrderControllerIT {
     void testCreateOrder_ValidationFails_OnEmptyDto() throws Exception {
         OrderCreateDto createDto = new OrderCreateDto(); // DTO vacío
 
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isBadRequest())
@@ -179,7 +179,7 @@ class OrderControllerIT {
         createDto.setItems(List.of(itemDto));
 
         // 2. Act
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 // 3. Assert
@@ -214,7 +214,7 @@ class OrderControllerIT {
         createDto.setItems(List.of(itemDto));
 
         // 2. Act & 3. Assert
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isConflict()) // 409 Conflict
@@ -241,7 +241,7 @@ class OrderControllerIT {
         createDto.setItems(List.of(itemDto));
 
         // 2. Act & 3. Assert
-        mockMvc.perform(post("/api/orders")
+        mockMvc.perform(post("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isConflict()) // 409 Conflict
@@ -268,7 +268,7 @@ class OrderControllerIT {
         updateDto.setNewStatus(OrderStatus.PAID); // Intentar volver a PAID (inválido)
 
         // 2. Act & 3. Assert
-        mockMvc.perform(put("/api/orders/{id}/status", order.getId())
+        mockMvc.perform(put("/orders/{id}/status", order.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isConflict())
@@ -306,7 +306,7 @@ class OrderControllerIT {
         updateDto.setNewStatus(OrderStatus.CANCELLED); // Cancelar el pedido
 
         // 2. Act
-        mockMvc.perform(put("/api/orders/{id}/status", order.getId())
+        mockMvc.perform(put("/orders/{id}/status", order.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 // 3. Assert
@@ -333,7 +333,7 @@ class OrderControllerIT {
         Order order3 = orderRepository.save(Order.builder().customer(customer2).shippingAddress(address2).orderDate(LocalDateTime.now()).status(OrderStatus.SHIPPED).total(BigDecimal.ZERO).build());
 
         // 2. Act: Buscar pedidos del customer1 que estén SHIPPED
-        mockMvc.perform(get("/api/orders")
+        mockMvc.perform(get("/orders")
                         .param("customerId", customer1.getId().toString())
                         .param("status", "SHIPPED")
                         .param("page", "0")

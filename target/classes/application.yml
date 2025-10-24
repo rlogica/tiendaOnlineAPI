@@ -1,4 +1,6 @@
 spring:
+  application:
+    name: Tienda Online API
   datasource:
     url: ${DB_URL}
     username: ${DB_USER:root}
@@ -15,29 +17,42 @@ server:
   servlet:
     context-path: /api
 
-  # Configuración de Actuator
+# Configuración de Actuator
 management:
   endpoints:
     web:
       exposure:
-        # Exponer solo los endpoints 'health' e 'info' por defecto (más seguro)
-        include: health, info
+        # 🚀 Exponemos 'health', 'info' y 'metrics'
+        include: health, info, metrics
+
   endpoint:
     health:
-      # Mostrar detalles del health (ej. estado de la BD) - Cuidado con la info sensible
-      # Opciones: never, when_authorized, always
-      show-details: when_authorized # O 'always' si no implementas seguridad
+      # Si la app es pública, considerar cambiar esto a 'never' en producción
+      # o asegurar el endpoint de actuator.
+      show-details: always 
+      probes:
+        # Habilitar probes de Liveness/Readiness para Kubernetes
+        enabled: true
+      group:
+        # Grupo para Readiness (¿está la app lista para recibir tráfico?)
+        readiness:
+          include: db, diskSpace # Posible añadir otros chequeos vitales (ej: rabbit)
+        # Grupo para Liveness (¿está la app viva?)
+        liveness:
+          include: diskSpace
 
-
-# Información de la aplicación (para /actuator/info)
-info:
-  app:
-    name: Tienda Online API
-    description: API REST para la gestión de la tienda online
-    version: 0.0.1-SNAPSHOT # Reemplazado por Maven durante la build
-
-# Nombre de la aplicación (usado en logs, etc.)
-spring.application.name: proyecto
+  metrics:
+    # Añadir tags globales a todas las métricas para facilitar el filtrado
+    tags:
+      application: ${spring.application.name}
+    
+  # Esta es la nueva forma de configurar percentiles 
+  # para las peticiones HTTP
+  observations:
+    http:
+      server:
+        requests:
+           percentiles: 0.5, 0.90, 0.95, 0.99
 
 # Configuración de Logging 
 logging:

@@ -38,100 +38,102 @@ public class ProductService {
     // Obtener una lista paginada y filtrada de productos.
     @Transactional(readOnly = true)
     public Page&lt;Product&gt; findAll(String name, Boolean active, Pageable pageable) {
-<span class="fc" id="L41">        log.info(&quot;E&quot;);</span>
-<span class="fc" id="L42">        log.debug(&quot;Buscando productos con filtros - Nombre: '{}', Activo: {}, Paginación: {}&quot;, name, active, pageable);</span>
+<span class="fc" id="L41">        log.info(&quot;ProductService.findAll - INICIO&quot;);</span>
+<span class="fc" id="L42">        log.debug(&quot;Buscando productos con filtros - Nombre: '{}', Activo: {}&quot;, name, active);</span>
 <span class="fc" id="L43">        Specification&lt;Product&gt; spec = productSpecification.findByCriteria(name, active);</span>
 <span class="fc" id="L44">        Page&lt;Product&gt; productPage = productRepository.findAll(spec, pageable);</span>
-        
+<span class="fc" id="L45">        log.info(&quot;ProductService.findAll - FIN&quot;);</span>
 <span class="fc" id="L46">        return productPage;</span>
     }
 
     @Transactional(readOnly = true)
     public Product findById(Long id) {
-<span class="fc" id="L51">        log.debug(&quot;Buscando producto con ID: {}&quot;, id);</span>
+<span class="fc" id="L51">        log.info(&quot;ProductService.findById - INICIO&quot;);</span>
+<span class="fc" id="L52">        log.debug(&quot;Buscando producto con ID: {}&quot;, id);</span>
         // findById devuelve un Optional&lt;Product&gt;
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
-<span class="fc" id="L54">        return productRepository.findById(id).map(product -&gt; {</span>
-<span class="fc" id="L55">                    log.info(&quot;Producto encontrado con ID: {}&quot;, id);</span>
-<span class="fc" id="L56">                    return product;</span>
+<span class="fc" id="L55">        return productRepository.findById(id).map(product -&gt; {</span>
+<span class="fc" id="L56">                    log.info(&quot;ProductService.findById - FIN&quot;);</span>
+<span class="fc" id="L57">                    return product;</span>
                 })
-<span class="fc" id="L58">                .orElseThrow(() -&gt; {</span>
-<span class="fc" id="L59">                    log.warn(&quot;Producto no encontrado con ID: {}&quot;, id);</span>
-<span class="fc" id="L60">                    return new ResourceNotFoundException(&quot;Producto no encontrado con id: &quot; + id);</span>
+<span class="fc" id="L59">                .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L60">                    log.error(&quot;Producto no encontrado&quot;);</span>
+<span class="fc" id="L61">                    return new ResourceNotFoundException(&quot;Producto no encontrado con id: &quot; + id);</span>
                 });
     }
 
     // Obtener todos los productos por una lista de IDs
     @Transactional(readOnly = true)
     public List&lt;Product&gt; findAllById(List&lt;Long&gt; ids) {
-<span class="fc" id="L67">        log.debug(&quot;Buscando productos por lista de IDs: {}&quot;, ids);</span>
-<span class="fc" id="L68">        List&lt;Product&gt; products = productRepository.findAllById(ids);</span>
-<span class="fc" id="L69">        log.info(&quot;Encontrados {} productos de {} IDs solicitados&quot;, products.size(), ids.size());</span>
-<span class="fc" id="L70">        return products;</span>
+<span class="fc" id="L68">        log.info(&quot;ProductService.findAllById - INICIO&quot;);</span>
+<span class="fc" id="L69">        log.debug(&quot;Buscando productos por lista de IDs: {}&quot;, ids);</span>
+<span class="fc" id="L70">        List&lt;Product&gt; products = productRepository.findAllById(ids);</span>
+<span class="fc" id="L71">        log.info(&quot;ProductService.findAllById - FIN&quot;);</span>
+<span class="fc" id="L72">        return products;</span>
     }
 
     @Transactional
     public Product createProduct(Product product) {
-<span class="fc" id="L75">        log.info(&quot;Iniciando creación de producto con nombre: '{}', SKU proporcionado: '{}'&quot;, product.getName(), product.getSku());</span>
+<span class="fc" id="L77">        log.info(&quot;ProductService.createProduct - INICIO&quot;);</span>
        // Gestionar y validar el SKU
        String sku;
-<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (StringUtils.hasText(product.getSku())) {</span>
-<span class="fc" id="L79">            sku = product.getSku().toUpperCase(); // Normalizar a mayúsculas</span>
-<span class="fc" id="L80">            log.debug(&quot;SKU proporcionado: {}. Validando unicidad...&quot;, sku);</span>
-<span class="fc bfc" id="L81" title="All 2 branches covered.">            if (productRepository.existsBySkuIgnoreCase(sku)) {</span>
-<span class="fc" id="L82">                log.warn(&quot;Intento de crear producto con SKU duplicado: {}&quot;, sku);</span>
-<span class="fc" id="L83">                throw new BusinessRuleException(&quot;Ya existe un producto con el SKU: &quot; + product.getSku());</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">        if (StringUtils.hasText(product.getSku())) {</span>
+<span class="fc" id="L81">            sku = product.getSku().toUpperCase(); // Normalizar a mayúsculas</span>
+<span class="fc" id="L82">            log.debug(&quot;SKU proporcionado: {}. Validando unicidad...&quot;, sku);</span>
+<span class="fc bfc" id="L83" title="All 2 branches covered.">            if (productRepository.existsBySkuIgnoreCase(sku)) {</span>
+<span class="fc" id="L84">                log.error(&quot;Intento de crear producto con SKU duplicado: {}&quot;, sku);</span>
+<span class="fc" id="L85">                throw new BusinessRuleException(&quot;Ya existe un producto con el SKU: &quot; + product.getSku());</span>
             }
         } else {
             // Si el usuario no envía un SKU, se genera uno automáticamente
-<span class="fc" id="L87">            sku = generateNextSku();</span>
-<span class="fc" id="L88">            log.debug(&quot;No se proporcionó SKU. Generado automáticamente: {}&quot;, sku);</span>
-<span class="fc" id="L89">            product.setSku(sku);</span>
+<span class="fc" id="L89">            sku = generateNextSku();</span>
+<span class="fc" id="L90">            log.debug(&quot;No se proporcionó SKU. Generado automáticamente: {}&quot;, sku);</span>
+<span class="fc" id="L91">            product.setSku(sku);</span>
         }
 
         // Regla de negocio: un nuevo producto siempre se crea como activo
-<span class="fc" id="L93">        product.setActive(true);</span>
-<span class="fc" id="L94">         log.debug(&quot;Estableciendo producto como activo.&quot;);</span>
+<span class="fc" id="L95">        product.setActive(true);</span>
+<span class="fc" id="L96">        log.debug(&quot;Estableciendo producto como activo.&quot;);</span>
 
-<span class="fc" id="L96">        Product savedProduct = productRepository.save(product);</span>
-<span class="fc" id="L97">        log.info(&quot;Producto ID: {} creado exitosamente con SKU: {}&quot;, savedProduct.getId(), savedProduct.getSku());</span>
-<span class="fc" id="L98">        return savedProduct;</span>
+<span class="fc" id="L98">        Product savedProduct = productRepository.save(product);</span>
+<span class="fc" id="L99">        log.info(&quot;ProductService.createProduct - FIN&quot;);</span>
+<span class="fc" id="L100">        return savedProduct;</span>
     }
 
     @Transactional
     public Product updateProduct(Long productId, Product product) {
-<span class="fc" id="L103">        log.info(&quot;Iniciando actualización del producto ID: {}&quot;, productId);</span>
+<span class="fc" id="L105">        log.info(&quot;ProductService.updateProduct - INICIO&quot;);</span>
         // Buscar si existe el producto y obtenerlo
-<span class="fc" id="L105">        Product existingProduct = findById(productId);</span>
-<span class="fc" id="L106">        log.debug(&quot;Producto existente encontrado: {}&quot;, existingProduct);</span>
+<span class="fc" id="L107">        Product existingProduct = findById(productId);</span>
+<span class="fc" id="L108">        log.debug(&quot;Producto existente encontrado: {}&quot;, existingProduct);</span>
 
         // Verificar el campo active si se proporciona
-<span class="fc bfc" id="L109" title="All 2 branches covered.">        if (product.isActive() == false) {</span>
-<span class="fc" id="L110">            product.setActive(existingProduct.isActive());</span>
+<span class="fc bfc" id="L111" title="All 2 branches covered.">        if (product.isActive() == false) {</span>
+<span class="fc" id="L112">            product.setActive(existingProduct.isActive());</span>
         }
 
          // Actualizar solo los campos proporcionados (no nulos)
-<span class="fc" id="L114">        productMapper.updateProductFromEntity(product, existingProduct);</span>
-<span class="fc" id="L115">        log.debug(&quot;Cambios aplicados a la entidad en memoria.&quot;);</span>
+<span class="fc" id="L116">        productMapper.updateProductFromEntity(product, existingProduct);</span>
+<span class="fc" id="L117">        log.debug(&quot;Cambios aplicados a la entidad en memoria.&quot;);</span>
 
         // Guardar la entidad 
-<span class="fc" id="L118">        Product updatedProduct = productRepository.save(existingProduct);</span>
-<span class="fc" id="L119">        log.info(&quot;Producto ID: {} actualizado exitosamente.&quot;, updatedProduct.getId());</span>
-<span class="fc" id="L120">        return updatedProduct;</span>
+<span class="fc" id="L120">        Product updatedProduct = productRepository.save(existingProduct);</span>
+<span class="fc" id="L121">        log.info(&quot;ProductService.updateProduct - FIN&quot;);</span>
+<span class="fc" id="L122">        return updatedProduct;</span>
     }
 
     @Transactional
     public void desactivate(Long productId) {
-<span class="fc" id="L125">        log.info(&quot;Iniciando baja lógica del producto ID: {}&quot;, productId);</span>
+<span class="fc" id="L127">        log.info(&quot;ProductService.desactivate - INICIO&quot;);</span>
         // Obtener el producto a desactivar
-<span class="fc" id="L127">        Product product = findById(productId);</span>
+<span class="fc" id="L129">        Product product = findById(productId);</span>
         // Lógica de baja: Actualizar estado a inactivo
-<span class="fc" id="L129">        product.setActive(false);</span>
-<span class="fc" id="L130">        log.debug(&quot;Marcando producto ID: {} como inactivo.&quot;, productId);</span>
+<span class="fc" id="L131">        product.setActive(false);</span>
+<span class="fc" id="L132">        log.debug(&quot;Marcando producto ID: {} como inactivo.&quot;, productId);</span>
 
-<span class="fc" id="L132">        productRepository.save(product);</span>
-<span class="fc" id="L133">        log.info(&quot;Producto ID: {} marcado como inactivo (baja lógica) exitosamente.&quot;, productId);</span>
-<span class="fc" id="L134">    }</span>
+<span class="fc" id="L134">        productRepository.save(product);</span>
+<span class="fc" id="L135">        log.info(&quot;ProductService.desactivate - FIN&quot;);</span>
+<span class="fc" id="L136">    }</span>
 
     
     /**
@@ -141,14 +143,14 @@ public class ProductService {
      */
     private String generateNextSku() {
         // Busca el ID más alto. Si la tabla está vacía, devuelve 0.
-<span class="fc" id="L144">        long maxId = productRepository.findMaxId().orElse(0L);</span>
-<span class="fc" id="L145">        log.debug(&quot;ID máximo encontrado en productos: {}&quot;, maxId);</span>
+<span class="fc" id="L146">        long maxId = productRepository.findMaxId().orElse(0L);</span>
+<span class="fc" id="L147">        log.debug(&quot;ID máximo encontrado en productos: {}&quot;, maxId);</span>
         // El siguiente ID será el máximo actual + 1.
-<span class="fc" id="L147">        long nextId = maxId + 1;</span>
+<span class="fc" id="L149">        long nextId = maxId + 1;</span>
         // Se genera el SKU con el formato P-(ID + 99) para obtener P-100, P-101...
-<span class="fc" id="L149">        String newSku = &quot;P-&quot; + (nextId + 99);</span>
-<span class="fc" id="L150">        log.debug(&quot;Generado SKU: {}&quot;, newSku);</span>
-<span class="fc" id="L151">        return newSku;</span>
+<span class="fc" id="L151">        String newSku = &quot;P-&quot; + (nextId + 99);</span>
+<span class="fc" id="L152">        log.debug(&quot;Generado SKU: {}&quot;, newSku);</span>
+<span class="fc" id="L153">        return newSku;</span>
     }
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

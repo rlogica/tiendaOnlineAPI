@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping(&quot;${spring.basePath}/products&quot;)
+@RequestMapping(&quot;/products&quot;)
 @Tag(name = &quot;Productos&quot;, description = &quot;API para la gestión del catálogo de productos&quot;) // Etiqueta para agrupar en Swagger
 public class ProductController {
 
@@ -59,11 +59,11 @@ public class ProductController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Boolean active,
             Pageable pageable) {
-<span class="fc" id="L62">        log.info(&quot;Recibiendo solicitud getProducts en ProductController&quot;);</span>
+<span class="fc" id="L62">        log.info(&quot;ProductController.getProducts - INICIO&quot;);</span>
 <span class="fc" id="L63">        Page&lt;Product&gt; productPage = productService.findAll(name, active, pageable);</span>
 <span class="fc" id="L64">        Page&lt;ProductDto&gt; productDtoPage = productPage.map(productMapper::toProductDto);</span>
 
-<span class="fc" id="L66">        log.info(&quot;Saliendo de ProductController&quot;);</span>
+<span class="fc" id="L66">        log.info(&quot;ProductController.getProducts - FIN&quot;);</span>
 <span class="fc" id="L67">        return new ResponseEntity&lt;&gt;(productDtoPage, HttpStatus.OK);</span>
     }
 
@@ -78,9 +78,11 @@ public class ProductController {
     })
     @GetMapping(&quot;{productId}&quot;)
     public ResponseEntity&lt;ProductDto&gt; getProductById(@PathVariable Long productId) {
-<span class="fc" id="L81">        Product product = productService.findById(productId);</span>
-<span class="fc" id="L82">        ProductDto productDto = productMapper.toProductDto(product);</span>
-<span class="fc" id="L83">        return new ResponseEntity&lt;&gt;(productDto, HttpStatus.OK);</span>
+<span class="fc" id="L81">        log.info(&quot;ProductController.getProductById - INICIO&quot;);</span>
+<span class="fc" id="L82">        Product product = productService.findById(productId);</span>
+<span class="fc" id="L83">        ProductDto productDto = productMapper.toProductDto(product);</span>
+<span class="fc" id="L84">        log.info(&quot;ProductController.getProductById - FIN&quot;);</span>
+<span class="fc" id="L85">        return new ResponseEntity&lt;&gt;(productDto, HttpStatus.OK);</span>
     }
     
     @Operation(summary = &quot;Crear un nuevo producto&quot;,
@@ -98,10 +100,12 @@ public class ProductController {
     })
     @PostMapping
     public ResponseEntity&lt;ProductDto&gt; createProduct(@Valid @RequestBody ProductCreateDto productCreateDto) {
-<span class="fc" id="L101">        Product product = productMapper.toProduct(productCreateDto);</span>
-<span class="fc" id="L102">        Product createdProduct = productService.createProduct(product);</span>
-<span class="fc" id="L103">        ProductDto createdProductDto = productMapper.toProductDto(createdProduct);</span>
-<span class="fc" id="L104">        return new ResponseEntity&lt;&gt;(createdProductDto, HttpStatus.CREATED);</span>
+<span class="fc" id="L103">        log.info(&quot;ProductController.createProduct - INICIO&quot;);</span>
+<span class="fc" id="L104">        Product product = productMapper.toProduct(productCreateDto);</span>
+<span class="fc" id="L105">        Product createdProduct = productService.createProduct(product);</span>
+<span class="fc" id="L106">        ProductDto createdProductDto = productMapper.toProductDto(createdProduct);</span>
+<span class="fc" id="L107">        log.info(&quot;ProductController.createProduct - FIN&quot;);</span>
+<span class="fc" id="L108">        return new ResponseEntity&lt;&gt;(createdProductDto, HttpStatus.CREATED);</span>
     }
 
     @Operation(summary = &quot;Actualizar un producto existente&quot;,
@@ -122,11 +126,13 @@ public class ProductController {
             (@PathVariable Long productId, 
             @Valid @RequestBody ProductUpdateDto productUpdateDto) {
 
-<span class="fc" id="L125">        Product productToUpdate = productMapper.toProduct(productUpdateDto);</span>
-<span class="fc" id="L126">        Product updatedProduct = productService.updateProduct(productId, productToUpdate);</span>
-<span class="fc" id="L127">        ProductDto updatedProductDto = productMapper.toProductDto(updatedProduct);</span>
+<span class="fc" id="L129">        log.info(&quot;ProductController.updateProduct - INICIO&quot;);</span>
+<span class="fc" id="L130">        Product productToUpdate = productMapper.toProduct(productUpdateDto);</span>
+<span class="fc" id="L131">        Product updatedProduct = productService.updateProduct(productId, productToUpdate);</span>
+<span class="fc" id="L132">        ProductDto updatedProductDto = productMapper.toProductDto(updatedProduct);</span>
 
-<span class="fc" id="L129">        return new ResponseEntity&lt;&gt;(updatedProductDto, HttpStatus.OK);</span>
+<span class="fc" id="L134">        log.info(&quot;ProductController.updateProduct - FIN&quot;);</span>
+<span class="fc" id="L135">        return new ResponseEntity&lt;&gt;(updatedProductDto, HttpStatus.OK);</span>
     }
 
     @Operation(summary = &quot;Realizar baja lógica de un producto&quot;,
@@ -139,8 +145,10 @@ public class ProductController {
     })
     @DeleteMapping(&quot;/{productId}&quot;)
     public ResponseEntity&lt;Void&gt; deleteProductById(@PathVariable Long productId) {
-<span class="fc" id="L142">        productService.desactivate(productId);</span>
-<span class="fc" id="L143">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
+<span class="fc" id="L148">        log.info(&quot;ProductController.deleteProductById - INICIO&quot;);</span>
+<span class="fc" id="L149">        productService.desactivate(productId);</span>
+<span class="fc" id="L150">        log.info(&quot;ProductController.deleteProductById - FIN&quot;);</span>
+<span class="fc" id="L151">        return new ResponseEntity&lt;&gt;(HttpStatus.NO_CONTENT);</span>
     }
     
     

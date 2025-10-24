@@ -1,14 +1,16 @@
 package com.delogica.proyecto.controller;
 
-import com.delogica.proyecto.domain.Product;
-import com.delogica.proyecto.dto.Product.ProductCreateDto;
-import com.delogica.proyecto.dto.Product.ProductUpdateDto;
-import com.delogica.proyecto.repository.AddressRepository;
-import com.delogica.proyecto.repository.CustomerRepository;
-import com.delogica.proyecto.repository.OrderItemRepository;
-import com.delogica.proyecto.repository.OrderRepository;
-import com.delogica.proyecto.repository.ProductRepository;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.hasEntry;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.startsWith;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,18 +21,26 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.testcontainers.containers.MySQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.math.BigDecimal;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.hamcrest.Matchers.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.delogica.proyecto.domain.Product;
+import com.delogica.proyecto.dto.Product.ProductCreateDto;
+import com.delogica.proyecto.dto.Product.ProductUpdateDto;
+import com.delogica.proyecto.repository.AddressRepository;
+import com.delogica.proyecto.repository.CustomerRepository;
+import com.delogica.proyecto.repository.OrderItemRepository;
+import com.delogica.proyecto.repository.OrderRepository;
+import com.delogica.proyecto.repository.ProductRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
  * Pruebas de integración para ProductController.
@@ -86,7 +96,7 @@ class ProductControllerIT {
     void testCreateProduct_ValidationFails_OnEmptyDto() throws Exception {
         ProductCreateDto createDto = new ProductCreateDto(); // DTO vacío
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isBadRequest())
@@ -108,7 +118,7 @@ class ProductControllerIT {
                 // No enviamos SKU
                 .build();
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isCreated())
@@ -129,7 +139,7 @@ class ProductControllerIT {
                 .stock(10)
                 .build();
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isCreated())
@@ -153,7 +163,7 @@ class ProductControllerIT {
                 .build();
 
         // Act & Assert
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/products")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(createDto)))
                 .andExpect(status().isConflict())
@@ -170,7 +180,7 @@ class ProductControllerIT {
         productRepository.save(Product.builder().sku("S1").name("Samsung Galaxy").price(BigDecimal.ZERO).stock(0).active(false).build()); // Inactivo
 
         // Act & Assert: Buscar productos activos con 'apple' en el nombre, paginado
-        mockMvc.perform(get("/api/products")
+        mockMvc.perform(get("/products")
                         .param("name", "apple") // Filtro nombre
                         .param("active", "true") // Filtro activo
                         .param("page", "0")
@@ -188,7 +198,7 @@ class ProductControllerIT {
     void testGetProductById_Found() throws Exception {
         Product product = productRepository.save(Product.builder().sku("GET1").name("Get Test").price(BigDecimal.ONE).stock(1).active(true).build());
 
-        mockMvc.perform(get("/api/products/{id}", product.getId()))
+        mockMvc.perform(get("/products/{id}", product.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", is(product.getId().intValue())))
                 .andExpect(jsonPath("$.name", is("Get Test")));
@@ -197,7 +207,7 @@ class ProductControllerIT {
     @Test
     @DisplayName("GET /products/{id} - Debería devolver 404 si no existe")
     void testGetProductById_NotFound() throws Exception {
-        mockMvc.perform(get("/api/products/{id}", 999L)) // ID inexistente
+        mockMvc.perform(get("/products/{id}", 999L)) // ID inexistente
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code", is("RESOURCE_NOT_FOUND")));
     }
@@ -225,7 +235,7 @@ class ProductControllerIT {
                 .build();
 
         // Act & Assert
-        mockMvc.perform(put("/api/products/{id}", product.getId())
+        mockMvc.perform(put("/products/{id}", product.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
@@ -256,7 +266,7 @@ class ProductControllerIT {
         ProductUpdateDto updateDto = ProductUpdateDto.builder().active(true).build();
 
         // Act & Assert
-        mockMvc.perform(put("/api/products/{id}", product.getId())
+        mockMvc.perform(put("/products/{id}", product.getId())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateDto)))
                 .andExpect(status().isOk())
@@ -277,7 +287,7 @@ class ProductControllerIT {
                 Product.builder().sku("DEL1").name("To Delete").price(BigDecimal.ONE).stock(10).active(true).build());
 
         // Act & Assert
-        mockMvc.perform(delete("/api/products/{id}", product.getId()))
+        mockMvc.perform(delete("/products/{id}", product.getId()))
                 .andExpect(status().isNoContent()); // 204 No Content
 
         // Verify en BD

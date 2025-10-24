@@ -15,3 +15,7 @@ logging:
   level:
     org.hibernate.SQL: DEBUG
     org.hibernate.type.descriptor.sql: TRACE # Muestra los parámetros de las queries
+
+server:
+  servlet:
+    context-path: /api

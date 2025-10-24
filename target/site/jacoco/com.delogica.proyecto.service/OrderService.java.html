@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable; 
 import org.springframework.data.jpa.domain.Specification;
@@ -28,127 +30,150 @@ import com.delogica.proyecto.repository.Specification.OrderSpecification;
 
 @Service
 public class OrderService {
+
+<span class="fc" id="L34">    private static final Logger log = LoggerFactory.getLogger(OrderService.class);</span>
+
+
     private final OrderRepository orderRepository;
     private final CustomerService customerService;
     private final ProductService productService;
     private final OrderSpecification orderSpecification;
 
     public OrderService(OrderRepository orderRepository, CustomerService customerService,
-<span class="fc" id="L37">            ProductService productService, OrderSpecification orderSpecification) {</span>
-<span class="fc" id="L38">        this.orderRepository = orderRepository;</span>
-<span class="fc" id="L39">        this.customerService = customerService;</span>
-<span class="fc" id="L40">        this.productService = productService;</span>
-<span class="fc" id="L41">        this.orderSpecification = orderSpecification;</span>
-<span class="fc" id="L42">    }</span>
+<span class="fc" id="L43">            ProductService productService, OrderSpecification orderSpecification) {</span>
+<span class="fc" id="L44">        this.orderRepository = orderRepository;</span>
+<span class="fc" id="L45">        this.customerService = customerService;</span>
+<span class="fc" id="L46">        this.productService = productService;</span>
+<span class="fc" id="L47">        this.orderSpecification = orderSpecification;</span>
+<span class="fc" id="L48">    }</span>
 
     
      // Obtener todos los pedidos aplicando filtros dinámicos y paginación.
     @Transactional(readOnly = true)
     public Page&lt;Order&gt; findAll(Long customerId, LocalDateTime fromDate, LocalDateTime toDate, OrderStatus status, Pageable pageable) {
-<span class="fc" id="L48">        Specification&lt;Order&gt; spec = orderSpecification.findByCriteria(customerId, fromDate, toDate, status);</span>
-<span class="fc" id="L49">        return orderRepository.findAll(spec, pageable);</span>
+<span class="fc" id="L54">        log.info(&quot;OrderService.findAll - INICIO&quot;);</span>
+<span class="fc" id="L55">        log.debug(&quot;Buscando pedidos con filtros - CustomerID: {}, FromDate: {}, ToDate: {}, Status: {}&quot;, </span>
+            customerId, fromDate, toDate, status);
+<span class="fc" id="L57">        Specification&lt;Order&gt; spec = orderSpecification.findByCriteria(customerId, fromDate, toDate, status);</span>
+<span class="fc" id="L58">        log.info(&quot;OrderService.findAll - FIN&quot;);</span>
+<span class="fc" id="L59">        return orderRepository.findAll(spec, pageable);</span>
     }
 
     @Transactional(readOnly = true)
     public Order findById(Long id) {
-<span class="fc" id="L54">        return orderRepository.findById(id).orElseThrow(</span>
-<span class="nc" id="L55">            () -&gt; new ResourceNotFoundException(&quot;Pedido no encontrado con id: &quot; + id)</span>
-        );
+<span class="fc" id="L64">        log.info(&quot;OrderService.findById - INICIO&quot;);</span>
+<span class="fc" id="L65">        log.debug(&quot;Buscando pedido con ID: {}&quot;, id);</span>
+<span class="fc" id="L66">        return orderRepository.findById(id).map(order -&gt; {</span>
+<span class="fc" id="L67">            log.info(&quot;OrderService.findById - FIN&quot;);</span>
+<span class="fc" id="L68">            return order;</span>
+        })
+<span class="fc" id="L70">        .orElseThrow(</span>
+            () -&gt; {
+<span class="nc" id="L72">                log.error(&quot;Pedido no encontrado&quot;);</span>
+<span class="nc" id="L73">                return new ResourceNotFoundException(&quot;Pedido no encontrado con id: &quot; + id);</span>
+        });
     }   
 
     // Crea un nuevo pedido, validando todas las reglas de negocio.
     @Transactional
     public Order createOrder(OrderCreateDto createDto) {
+<span class="fc" id="L80">        log.info(&quot;OrderService.createOrder - INICIO&quot;);</span>
         // VALIDAR CLIENTE Y DIRECCIÓN
-<span class="fc" id="L63">        Customer customer = customerService.findById(createDto.getCustomerId());</span>
+<span class="fc" id="L82">        Customer customer = customerService.findById(createDto.getCustomerId());</span>
 
-<span class="fc" id="L65">        Address shippingAddress= customerService.findAddressByIdAndCustomer(</span>
-<span class="fc" id="L66">            createDto.getCustomerId(),</span>
-<span class="fc" id="L67">            createDto.getShippingAddressId()</span>
+<span class="fc" id="L84">        Address shippingAddress= customerService.findAddressByIdAndCustomer(</span>
+<span class="fc" id="L85">            createDto.getCustomerId(),</span>
+<span class="fc" id="L86">            createDto.getShippingAddressId()</span>
         );
 
         // OBTENER TODOS LOS PRODUCTOS EN UNA SOLA CONSULTA (EFICIENCIA) ---
-<span class="fc" id="L71">        List&lt;Long&gt; productIds = createDto.getItems().stream()</span>
-<span class="fc" id="L72">                .map(OrderItemCreateDto::getProductId)</span>
-<span class="fc" id="L73">                .toList();</span>
+<span class="fc" id="L90">        List&lt;Long&gt; productIds = createDto.getItems().stream()</span>
+<span class="fc" id="L91">                .map(OrderItemCreateDto::getProductId)</span>
+<span class="fc" id="L92">                .toList();</span>
 
-<span class="fc" id="L75">        List&lt;Product&gt; productsFound = productService.findAllById(productIds);</span>
+<span class="fc" id="L94">        List&lt;Product&gt; productsFound = productService.findAllById(productIds);</span>
         
         // Convertir la lista a un mapa para una búsqueda rápida (O(1))
-<span class="fc" id="L78">        Map&lt;Long, Product&gt; productMap = productsFound.stream()</span>
-<span class="fc" id="L79">                .collect(Collectors.toMap(Product::getId, product -&gt; product));</span>
+<span class="fc" id="L97">        Map&lt;Long, Product&gt; productMap = productsFound.stream()</span>
+<span class="fc" id="L98">                .collect(Collectors.toMap(Product::getId, product -&gt; product));</span>
 
         // Validar que se encontraron todos los productos solicitados
-<span class="pc bpc" id="L82" title="1 of 2 branches missed.">        if (productIds.size() != productsFound.size()) {</span>
-<span class="nc" id="L83">            throw new BusinessRuleException(&quot;Uno o más productos no fueron encontrados en la base de datos.&quot;);</span>
+<span class="pc bpc" id="L101" title="1 of 2 branches missed.">        if (productIds.size() != productsFound.size()) {</span>
+<span class="nc" id="L102">            log.error(&quot;Uno o más productos no fueron encontrados en la base de datos&quot;);</span>
+<span class="nc" id="L103">            throw new BusinessRuleException(&quot;Uno o más productos no fueron encontrados en la base de datos.&quot;);</span>
         }
 
         // VALIDAR STOCK Y ESTADO DE CADA PRODUCTO ---
-<span class="fc bfc" id="L87" title="All 2 branches covered.">        for (OrderItemCreateDto itemDto : createDto.getItems()) {</span>
-<span class="fc" id="L88">            Product product = productMap.get(itemDto.getProductId());</span>
-<span class="fc bfc" id="L89" title="All 2 branches covered.">            if (!product.isActive()) {</span>
-<span class="fc" id="L90">                throw new BusinessRuleException(&quot;El producto '&quot; + product.getName() + &quot;' no está activo y no se puede comprar.&quot;);</span>
-            }
-<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (itemDto.getQuantity() &gt; product.getStock()) {</span>
-<span class="fc" id="L93">                throw new BusinessRuleException(&quot;Stock insuficiente para el producto '&quot; + product.getName() + &quot;'. Solicitado: &quot; + itemDto.getQuantity() + &quot;, Disponible: &quot; + product.getStock());</span>
-            }
-<span class="fc" id="L95">        }</span>
-        
-        // CREAR EL PEDIDO, LOS ITEMS Y CALCULAR TOTALES ---
-<span class="fc" id="L98">        Order order = new Order();</span>
-<span class="fc" id="L99">        order.setCustomer(customer);</span>
-<span class="fc" id="L100">        order.setShippingAddress(shippingAddress);</span>
-<span class="fc" id="L101">        order.setStatus(OrderStatus.CREATED);</span>
-
-<span class="fc" id="L103">        order.setOrderDate(LocalDateTime.now()); // Establecer la fecha y hora actuales</span>
-
-<span class="fc" id="L105">        BigDecimal totalAmount = BigDecimal.ZERO;</span>
-
 <span class="fc bfc" id="L107" title="All 2 branches covered.">        for (OrderItemCreateDto itemDto : createDto.getItems()) {</span>
 <span class="fc" id="L108">            Product product = productMap.get(itemDto.getProductId());</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">            if (!product.isActive()) {</span>
+<span class="fc" id="L110">                log.error(&quot;Se encontró un producto no activo&quot;);</span>
+<span class="fc" id="L111">                throw new BusinessRuleException(&quot;El producto '&quot; + product.getName() + &quot;' no está activo y no se puede comprar.&quot;);</span>
+            }
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            if (itemDto.getQuantity() &gt; product.getStock()) {</span>
+<span class="fc" id="L114">                log.error(&quot;Se encontró un producto con stock insuficiente&quot;);</span>
+<span class="fc" id="L115">                throw new BusinessRuleException(&quot;Stock insuficiente para el producto '&quot; + product.getName() + &quot;'. Solicitado: &quot; + itemDto.getQuantity() + &quot;, Disponible: &quot; + product.getStock());</span>
+            }
+<span class="fc" id="L117">        }</span>
+        
+        // CREAR EL PEDIDO, LOS ITEMS Y CALCULAR TOTALES ---
+<span class="fc" id="L120">        Order order = new Order();</span>
+<span class="fc" id="L121">        order.setCustomer(customer);</span>
+<span class="fc" id="L122">        order.setShippingAddress(shippingAddress);</span>
+<span class="fc" id="L123">        order.setStatus(OrderStatus.CREATED);</span>
+
+<span class="fc" id="L125">        order.setOrderDate(LocalDateTime.now()); // Establecer la fecha y hora actuales</span>
+
+<span class="fc" id="L127">        BigDecimal totalAmount = BigDecimal.ZERO;</span>
+
+<span class="fc bfc" id="L129" title="All 2 branches covered.">        for (OrderItemCreateDto itemDto : createDto.getItems()) {</span>
+<span class="fc" id="L130">            Product product = productMap.get(itemDto.getProductId());</span>
             
-<span class="fc" id="L110">            OrderItem orderItem = new OrderItem();</span>
-<span class="fc" id="L111">            orderItem.setProduct(product);</span>
-<span class="fc" id="L112">            orderItem.setQuantity(itemDto.getQuantity());</span>
-<span class="fc" id="L113">            orderItem.setUnitPrice(product.getPrice()); // El precio se toma del producto en el momento de la compra</span>
-<span class="fc" id="L114">            orderItem.setOrder(order); // Establecer la relación bidireccional</span>
+<span class="fc" id="L132">            OrderItem orderItem = new OrderItem();</span>
+<span class="fc" id="L133">            orderItem.setProduct(product);</span>
+<span class="fc" id="L134">            orderItem.setQuantity(itemDto.getQuantity());</span>
+<span class="fc" id="L135">            orderItem.setUnitPrice(product.getPrice()); // El precio se toma del producto en el momento de la compra</span>
+<span class="fc" id="L136">            orderItem.setOrder(order); // Establecer la relación bidireccional</span>
             
-<span class="fc" id="L116">            order.getItems().add(orderItem);</span>
+<span class="fc" id="L138">            order.getItems().add(orderItem);</span>
 
             // Calcular el total
-<span class="fc" id="L119">            totalAmount = totalAmount.add(product.getPrice().multiply(BigDecimal.valueOf(itemDto.getQuantity())));</span>
+<span class="fc" id="L141">            totalAmount = totalAmount.add(product.getPrice().multiply(BigDecimal.valueOf(itemDto.getQuantity())));</span>
             
             // --- ACTUALIZAR EL STOCK DEL PRODUCTO ---
-<span class="fc" id="L122">            product.setStock(product.getStock() - itemDto.getQuantity());</span>
-<span class="fc" id="L123">        }</span>
+<span class="fc" id="L144">            product.setStock(product.getStock() - itemDto.getQuantity());</span>
+<span class="fc" id="L145">        }</span>
 
-<span class="fc" id="L125">        order.setTotal(totalAmount);</span>
+<span class="fc" id="L147">        order.setTotal(totalAmount);</span>
 
         // Al guardar el pedido, se guardan los items en cascada (gracias a CascadeType.ALL).
         // JPA/Hibernate también guardará automáticamente los cambios de stock en los productos
         // porque están gestionados dentro de un contexto transaccional.
-<span class="fc" id="L130">        return orderRepository.save(order);</span>
+<span class="fc" id="L152">        log.info(&quot;OrderService.createOrder - FIN&quot;);</span>
+<span class="fc" id="L153">        return orderRepository.save(order);</span>
     }
     
     // Actualiza el estado de un pedido, validando las transiciones de estado permitidas.
     @Transactional
     public Order updateOrderStatus(Long orderId, OrderStatus newStatus) {
-<span class="fc" id="L136">        Order order = findById(orderId);</span>
-<span class="fc" id="L137">        OrderStatus currentStatus = order.getStatus();</span>
+<span class="fc" id="L159">        log.info(&quot;OrderService.updateOrderStatus - INICIO&quot;);</span>
+<span class="fc" id="L160">        Order order = findById(orderId);</span>
+<span class="fc" id="L161">        OrderStatus currentStatus = order.getStatus();</span>
 
         // Validar la transición de estado
-<span class="fc" id="L140">        checkValidTransition(currentStatus, newStatus);</span>
+<span class="fc" id="L164">        checkValidTransition(currentStatus, newStatus);</span>
 
         // Devolver stock si se cancela
         // Solo se devuelve stock si se cancela desde un estado donde el stock ya estaba descontado
-<span class="pc bpc" id="L144" title="2 of 6 branches missed.">        if (newStatus == OrderStatus.CANCELLED &amp;&amp; (currentStatus == OrderStatus.CREATED || currentStatus == OrderStatus.PAID)) {</span>
-<span class="fc" id="L145">            restoreStock(order);</span>
+<span class="pc bpc" id="L168" title="2 of 6 branches missed.">        if (newStatus == OrderStatus.CANCELLED &amp;&amp; (currentStatus == OrderStatus.CREATED || currentStatus == OrderStatus.PAID)) {</span>
+<span class="fc" id="L169">            restoreStock(order);</span>
         }
 
         // Aplicar el nuevo estado
-<span class="fc" id="L149">        order.setStatus(newStatus);</span>
+<span class="fc" id="L173">        order.setStatus(newStatus);</span>
         
-<span class="fc" id="L151">        return orderRepository.save(order);</span>
+<span class="fc" id="L175">        log.info(&quot;OrderService.updateOrderStatus - FIN&quot;);</span>
+<span class="fc" id="L176">        return orderRepository.save(order);</span>
     }
 
     /**
@@ -158,41 +183,44 @@ public class OrderService {
      * SHIPPED/CANCELLED -&gt; (ninguno, son estados finales)
      */
     private void checkValidTransition(OrderStatus current, OrderStatus next) {
-<span class="pc bpc" id="L161" title="1 of 2 branches missed.">        if (current == next) {</span>
-<span class="nc" id="L162">            return; // No hay cambio, es válido</span>
+<span class="pc bpc" id="L186" title="1 of 2 branches missed.">        if (current == next) {</span>
+<span class="nc" id="L187">            return; // No hay cambio, es válido</span>
         }
 
-<span class="pc bpc" id="L165" title="1 of 4 branches missed.">        switch (current) {</span>
+<span class="pc bpc" id="L190" title="1 of 4 branches missed.">        switch (current) {</span>
             case CREATED -&gt; {
-<span class="pc bpc" id="L167" title="3 of 4 branches missed.">                if (next == OrderStatus.PAID || next == OrderStatus.CANCELLED) {</span>
-<span class="fc" id="L168">                    return; // Transición válida</span>
+<span class="pc bpc" id="L192" title="3 of 4 branches missed.">                if (next == OrderStatus.PAID || next == OrderStatus.CANCELLED) {</span>
+<span class="fc" id="L193">                    return; // Transición válida</span>
                 }
             }
             case PAID -&gt; {
                 // Solo se puede cancelar si no se ha enviado
                 // Si está en PAID, no se ha enviado
-<span class="pc bpc" id="L174" title="2 of 4 branches missed.">                if (next == OrderStatus.SHIPPED || next == OrderStatus.CANCELLED) {</span>
-<span class="fc" id="L175">                    return; // Transición válida</span>
+<span class="pc bpc" id="L199" title="2 of 4 branches missed.">                if (next == OrderStatus.SHIPPED || next == OrderStatus.CANCELLED) {</span>
+<span class="fc" id="L200">                    return; // Transición válida</span>
                 }
             }
-            case SHIPPED, CANCELLED -&gt; // Son estados finales, no se puede salir de ellos
-<span class="fc" id="L179">                throw new BusinessRuleException(&quot;No se puede cambiar el estado de un pedido que ya está &quot; + current);</span>
+            case SHIPPED, CANCELLED -&gt; {// Son estados finales, no se puede salir de ellos
+<span class="fc" id="L204">                log.error(&quot;Intendo de cambio de estado de un pedido que se encuentra en un estado final&quot;);</span>
+<span class="fc" id="L205">                throw new BusinessRuleException(&quot;No se puede cambiar el estado de un pedido que ya está &quot; + current);</span>
+            }
         }
 
         // Si llegamos aquí, la transición no está permitida
-<span class="nc" id="L183">        throw new BusinessRuleException(&quot;Transición de estado no válida de &quot; + current + &quot; a &quot; + next);</span>
+<span class="nc" id="L210">        log.error(&quot;Transición de estado no válida&quot;);</span>
+<span class="nc" id="L211">        throw new BusinessRuleException(&quot;Transición de estado no válida de &quot; + current + &quot; a &quot; + next);</span>
     }
 
     /**
      * Devuelve el stock de los productos al inventario cuando un pedido se cancela.
      */
     private void restoreStock(Order order) {
-<span class="fc bfc" id="L190" title="All 2 branches covered.">        for (OrderItem item : order.getItems()) {</span>
-<span class="fc" id="L191">            Product product = item.getProduct();</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">        for (OrderItem item : order.getItems()) {</span>
+<span class="fc" id="L219">            Product product = item.getProduct();</span>
             // JPA detectará el cambio en la entidad 'product' gestionada
             // y la actualizará en la base de datos al final de la transacción.
-<span class="fc" id="L194">            product.setStock(product.getStock() + item.getQuantity());</span>
-<span class="fc" id="L195">        }</span>
-<span class="fc" id="L196">    }</span>
+<span class="fc" id="L222">            product.setStock(product.getStock() + item.getQuantity());</span>
+<span class="fc" id="L223">        }</span>
+<span class="fc" id="L224">    }</span>
 }
 </pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
