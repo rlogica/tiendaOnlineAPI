@@ -21,6 +21,7 @@ import com.delogica.proyecto.domain.Product;
 import com.delogica.proyecto.dto.Order.OrderCreateDto;
 import com.delogica.proyecto.dto.OrderItem.OrderItemCreateDto;
 import com.delogica.proyecto.exception.BusinessRuleException;
+import com.delogica.proyecto.exception.ResourceNotFoundException;
 import com.delogica.proyecto.repository.OrderRepository;
 import com.delogica.proyecto.repository.Specification.OrderSpecification;
 
@@ -51,7 +52,7 @@ public class OrderService {
     @Transactional(readOnly = true)
     public Order findById(Long id) {
         return orderRepository.findById(id).orElseThrow(
-            () -> new BusinessRuleException("Pedido no encontrado con id: " + id)
+            () -> new ResourceNotFoundException("Pedido no encontrado con id: " + id)
         );
     }   
 

@@ -1,7 +1,5 @@
 package com.delogica.proyecto.service;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -10,7 +8,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.delogica.proyecto.domain.Address;
 import com.delogica.proyecto.domain.Customer;
-import com.delogica.proyecto.domain.OrderStatus;
 import com.delogica.proyecto.exception.BusinessRuleException;
 import com.delogica.proyecto.exception.ResourceNotFoundException;
 import com.delogica.proyecto.mapper.CustomerMapper;
