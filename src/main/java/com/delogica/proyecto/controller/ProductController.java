@@ -33,7 +33,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("${spring.basePath}/products")
+@RequestMapping("/products")
 @Tag(name = "Productos", description = "API para la gestión del catálogo de productos") // Etiqueta para agrupar en Swagger
 public class ProductController {
 

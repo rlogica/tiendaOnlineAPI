@@ -36,7 +36,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("${spring.basePath}/orders")
+@RequestMapping("/orders")
 @Tag(name = "Pedidos", description = "API para la gestión de pedidos de clientes")
 public class OrderController {
 

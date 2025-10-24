@@ -11,10 +11,11 @@ spring:
     init:
       mode: never      # evitas que Spring intente ejecutar sus propios schema.sql/data.sql
 
-  # Base path para todos los endpoints REST
-  basePath: /api
+server:
+  servlet:
+    context-path: /api
 
-  # --- ACTUATOR ---
+  # Configuración de Actuator
 management:
   endpoints:
     web:
@@ -26,18 +27,13 @@ management:
       # Mostrar detalles del health (ej. estado de la BD) - Cuidado con la info sensible
       # Opciones: never, when_authorized, always
       show-details: when_authorized # O 'always' si no implementas seguridad
-  info:
-    # Habilitar contribuyentes de información (ej. git, build)
-    git:
-      mode: full # Requiere plugin maven/gradle y git.properties
-    build:
-      enabled: true # Requiere plugin maven/gradle y build-info.properties
 
-# Opcional: Definir información personalizada para el endpoint /info
+
+# Información de la aplicación (para /actuator/info)
 info:
   app:
-    name: ${spring.application.name:proyecto} # Usa el nombre del artifactId o 'proyecto'
-    description: ${spring.application.description:API REST para Tienda Online} # Usa la descripción del pom o default
+    name: Tienda Online API
+    description: API REST para la gestión de la tienda online
     version: @project.version@ # Reemplazado por Maven durante la build
 
 # Nombre de la aplicación (usado en logs, etc.)
@@ -49,10 +45,10 @@ logging:
     # Nivel general
     root: INFO
     # Nivel específico para tus paquetes
-    com.delogica.proyecto: DEBUG # Más detalle en el código durante desarrollo
+    '[com.delogica.proyecto]': DEBUG # Más detalle en el código durante desarrollo
     # Nivel para Hibernate SQL
-    org.hibernate.SQL: DEBUG # Equivalente a show-sql=true pero más controlable
-    org.hibernate.type.descriptor.sql: TRACE # Para ver parámetros ? en logs SQL
+    '[org.hibernate.SQL]': DEBUG # Equivalente a show-sql=true pero más controlable
+    '[org.hibernate.type.descriptor.sql]': TRACE # Para ver parámetros ? en logs SQL
   pattern:
     # Ejemplo de patrón que incluye el traceId del MDC
     # %d: Fecha/Hora, %thread: Hilo, %-5level: Nivel, %logger{36}: Nombre clase (corto), %X{traceId}: Valor de MDC con clave 'traceId', %msg: Mensaje, %n: Salto línea
