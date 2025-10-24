@@ -38,25 +38,26 @@ public class ProductService {
     // Obtener una lista paginada y filtrada de productos.
     @Transactional(readOnly = true)
     public Page<Product> findAll(String name, Boolean active, Pageable pageable) {
-        log.info("E");
-        log.debug("Buscando productos con filtros - Nombre: '{}', Activo: {}, Paginación: {}", name, active, pageable);
+        log.info("ProductService.findAll - INICIO");
+        log.debug("Buscando productos con filtros - Nombre: '{}', Activo: {}", name, active);
         Specification<Product> spec = productSpecification.findByCriteria(name, active);
         Page<Product> productPage = productRepository.findAll(spec, pageable);
-        
+        log.info("ProductService.findAll - FIN");
         return productPage;
     }
 
     @Transactional(readOnly = true)
     public Product findById(Long id) {
+        log.info("ProductService.findById - INICIO");
         log.debug("Buscando producto con ID: {}", id);
         // findById devuelve un Optional<Product>
         // Si no lo encuentra, orElseThrow lanza la excepción indicada
         return productRepository.findById(id).map(product -> {
-                    log.info("Producto encontrado con ID: {}", id);
+                    log.info("ProductService.findById - FIN");
                     return product;
                 })
                 .orElseThrow(() -> {
-                    log.warn("Producto no encontrado con ID: {}", id);
+                    log.error("Producto no encontrado");
                     return new ResourceNotFoundException("Producto no encontrado con id: " + id);
                 });
     }
@@ -64,22 +65,23 @@ public class ProductService {
     // Obtener todos los productos por una lista de IDs
     @Transactional(readOnly = true)
     public List<Product> findAllById(List<Long> ids) {
+        log.info("ProductService.findAllById - INICIO");
         log.debug("Buscando productos por lista de IDs: {}", ids);
         List<Product> products = productRepository.findAllById(ids);
-        log.info("Encontrados {} productos de {} IDs solicitados", products.size(), ids.size());
+        log.info("ProductService.findAllById - FIN");
         return products;
     }
 
     @Transactional
     public Product createProduct(Product product) {
-        log.info("Iniciando creación de producto con nombre: '{}', SKU proporcionado: '{}'", product.getName(), product.getSku());
+        log.info("ProductService.createProduct - INICIO");
        // Gestionar y validar el SKU
        String sku;
         if (StringUtils.hasText(product.getSku())) {
             sku = product.getSku().toUpperCase(); // Normalizar a mayúsculas
             log.debug("SKU proporcionado: {}. Validando unicidad...", sku);
             if (productRepository.existsBySkuIgnoreCase(sku)) {
-                log.warn("Intento de crear producto con SKU duplicado: {}", sku);
+                log.error("Intento de crear producto con SKU duplicado: {}", sku);
                 throw new BusinessRuleException("Ya existe un producto con el SKU: " + product.getSku());
             }
         } else {
@@ -91,16 +93,16 @@ public class ProductService {
 
         // Regla de negocio: un nuevo producto siempre se crea como activo
         product.setActive(true);
-         log.debug("Estableciendo producto como activo.");
+        log.debug("Estableciendo producto como activo.");
 
         Product savedProduct = productRepository.save(product);
-        log.info("Producto ID: {} creado exitosamente con SKU: {}", savedProduct.getId(), savedProduct.getSku());
+        log.info("ProductService.createProduct - FIN");
         return savedProduct;
     }
 
     @Transactional
     public Product updateProduct(Long productId, Product product) {
-        log.info("Iniciando actualización del producto ID: {}", productId);
+        log.info("ProductService.updateProduct - INICIO");
         // Buscar si existe el producto y obtenerlo
         Product existingProduct = findById(productId);
         log.debug("Producto existente encontrado: {}", existingProduct);
@@ -116,13 +118,13 @@ public class ProductService {
 
         // Guardar la entidad 
         Product updatedProduct = productRepository.save(existingProduct);
-        log.info("Producto ID: {} actualizado exitosamente.", updatedProduct.getId());
+        log.info("ProductService.updateProduct - FIN");
         return updatedProduct;
     }
 
     @Transactional
     public void desactivate(Long productId) {
-        log.info("Iniciando baja lógica del producto ID: {}", productId);
+        log.info("ProductService.desactivate - INICIO");
         // Obtener el producto a desactivar
         Product product = findById(productId);
         // Lógica de baja: Actualizar estado a inactivo
@@ -130,7 +132,7 @@ public class ProductService {
         log.debug("Marcando producto ID: {} como inactivo.", productId);
 
         productRepository.save(product);
-        log.info("Producto ID: {} marcado como inactivo (baja lógica) exitosamente.", productId);
+        log.info("ProductService.desactivate - FIN");
     }
 
     

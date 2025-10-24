@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable; 
 import org.springframework.data.jpa.domain.Specification;
@@ -28,6 +30,10 @@ import com.delogica.proyecto.repository.Specification.OrderSpecification;
 
 @Service
 public class OrderService {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
+
+
     private final OrderRepository orderRepository;
     private final CustomerService customerService;
     private final ProductService productService;
@@ -45,20 +51,33 @@ public class OrderService {
      // Obtener todos los pedidos aplicando filtros dinámicos y paginación.
     @Transactional(readOnly = true)
     public Page<Order> findAll(Long customerId, LocalDateTime fromDate, LocalDateTime toDate, OrderStatus status, Pageable pageable) {
+        log.info("OrderService.findAll - INICIO");
+        log.debug("Buscando pedidos con filtros - CustomerID: {}, FromDate: {}, ToDate: {}, Status: {}", 
+            customerId, fromDate, toDate, status);
         Specification<Order> spec = orderSpecification.findByCriteria(customerId, fromDate, toDate, status);
+        log.info("OrderService.findAll - FIN");
         return orderRepository.findAll(spec, pageable);
     }
 
     @Transactional(readOnly = true)
     public Order findById(Long id) {
-        return orderRepository.findById(id).orElseThrow(
-            () -> new ResourceNotFoundException("Pedido no encontrado con id: " + id)
-        );
+        log.info("OrderService.findById - INICIO");
+        log.debug("Buscando pedido con ID: {}", id);
+        return orderRepository.findById(id).map(order -> {
+            log.info("OrderService.findById - FIN");
+            return order;
+        })
+        .orElseThrow(
+            () -> {
+                log.error("Pedido no encontrado");
+                return new ResourceNotFoundException("Pedido no encontrado con id: " + id);
+        });
     }   
 
     // Crea un nuevo pedido, validando todas las reglas de negocio.
     @Transactional
     public Order createOrder(OrderCreateDto createDto) {
+        log.info("OrderService.createOrder - INICIO");
         // VALIDAR CLIENTE Y DIRECCIÓN
         Customer customer = customerService.findById(createDto.getCustomerId());
 
@@ -80,6 +99,7 @@ public class OrderService {
 
         // Validar que se encontraron todos los productos solicitados
         if (productIds.size() != productsFound.size()) {
+            log.error("Uno o más productos no fueron encontrados en la base de datos");
             throw new BusinessRuleException("Uno o más productos no fueron encontrados en la base de datos.");
         }
 
@@ -87,9 +107,11 @@ public class OrderService {
         for (OrderItemCreateDto itemDto : createDto.getItems()) {
             Product product = productMap.get(itemDto.getProductId());
             if (!product.isActive()) {
+                log.error("Se encontró un producto no activo");
                 throw new BusinessRuleException("El producto '" + product.getName() + "' no está activo y no se puede comprar.");
             }
             if (itemDto.getQuantity() > product.getStock()) {
+                log.error("Se encontró un producto con stock insuficiente");
                 throw new BusinessRuleException("Stock insuficiente para el producto '" + product.getName() + "'. Solicitado: " + itemDto.getQuantity() + ", Disponible: " + product.getStock());
             }
         }
@@ -127,12 +149,14 @@ public class OrderService {
         // Al guardar el pedido, se guardan los items en cascada (gracias a CascadeType.ALL).
         // JPA/Hibernate también guardará automáticamente los cambios de stock en los productos
         // porque están gestionados dentro de un contexto transaccional.
+        log.info("OrderService.createOrder - FIN");
         return orderRepository.save(order);
     }
     
     // Actualiza el estado de un pedido, validando las transiciones de estado permitidas.
     @Transactional
     public Order updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        log.info("OrderService.updateOrderStatus - INICIO");
         Order order = findById(orderId);
         OrderStatus currentStatus = order.getStatus();
 
@@ -148,6 +172,7 @@ public class OrderService {
         // Aplicar el nuevo estado
         order.setStatus(newStatus);
         
+        log.info("OrderService.updateOrderStatus - FIN");
         return orderRepository.save(order);
     }
 
@@ -175,11 +200,14 @@ public class OrderService {
                     return; // Transición válida
                 }
             }
-            case SHIPPED, CANCELLED -> // Son estados finales, no se puede salir de ellos
+            case SHIPPED, CANCELLED -> {// Son estados finales, no se puede salir de ellos
+                log.error("Intendo de cambio de estado de un pedido que se encuentra en un estado final");
                 throw new BusinessRuleException("No se puede cambiar el estado de un pedido que ya está " + current);
+            }
         }
 
         // Si llegamos aquí, la transición no está permitida
+        log.error("Transición de estado no válida");
         throw new BusinessRuleException("Transición de estado no válida de " + current + " a " + next);
     }
 

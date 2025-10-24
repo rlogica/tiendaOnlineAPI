@@ -1,5 +1,7 @@
 package com.delogica.proyecto.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -39,6 +41,8 @@ import jakarta.validation.Valid;
 @Tag(name = "Clientes y Direcciones", description = "API para la gestión de clientes y sus direcciones")
 public class CustomerController {
 
+     private static final Logger log = LoggerFactory.getLogger(CustomerController.class);
+
     private final CustomerService customerService;
     private final CustomerMapper customerMapper;
     private final AddressMapper addressMapper;
@@ -60,10 +64,12 @@ public class CustomerController {
     public ResponseEntity<Page<CustomerDto>> getCustomers(
             @RequestParam(required = false) String email,
             Pageable pageable) {
+        log.info("CustomerController.getCustomers - INICIO");
         // Obtener la página de entidades Customer
         Page<Customer> customerPage = customerService.findAll(email, pageable);
         // Convertir la Page<Customer> a una Page<CustomerDto>
         Page<CustomerDto> customerDtoPage = customerPage.map(customerMapper::toCustomerDto);
+        log.info("CustomerController.getCustomers - FIN");
         return new ResponseEntity<>(customerDtoPage, HttpStatus.OK);
     }
 
@@ -78,8 +84,10 @@ public class CustomerController {
     })
     @GetMapping("/{customerId}")
     public ResponseEntity<CustomerDto> getCustomerById(@PathVariable Long customerId) {
+        log.info("CustomerController.getCustomerById - INICIO");
         Customer customer = customerService.findById(customerId);
         CustomerDto customerDto = customerMapper.toCustomerDto(customer);
+        log.info("CustomerController.getCustomerById - FIN");
         return new ResponseEntity<>(customerDto, HttpStatus.OK);
     }
     
@@ -100,6 +108,7 @@ public class CustomerController {
     @PostMapping
     //! @Valid aplica las validaciones definidas en CustomerCreateDto
     public ResponseEntity<CustomerDto> createCustomer(@Valid @RequestBody CustomerCreateDto customerCreateDto) {
+        log.info("CustomerController.createCustomer - INICIO");
         // Mapear el DTO a las dos entidades por separado
         Customer customer = customerMapper.toCustomer(customerCreateDto);
         Address address = addressMapper.toAddress(customerCreateDto.getAddress());
@@ -109,6 +118,7 @@ public class CustomerController {
         
         // Mapear el resultado para la respuesta
         CustomerDto responseDto = customerMapper.toCustomerDto(createdCustomer);
+        log.info("CustomerController.createCustomer - FIN");
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
 
@@ -129,9 +139,11 @@ public class CustomerController {
     public ResponseEntity<AddressDto> createAddress(
             @PathVariable Long customerId,
             @Valid @RequestBody AddressCreateDto addressCreateDto) {
+        log.info("CustomerController.createAddress - INICIO");
         Address newAddress = addressMapper.toAddress(addressCreateDto);
         Address savedAddress = customerService.addAddressToCustomer(customerId, newAddress);
         AddressDto responseDto = addressMapper.toAddressDto(savedAddress);
+        log.info("CustomerController.createAddress - FIN");
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
     
@@ -156,10 +168,12 @@ public class CustomerController {
     public ResponseEntity<CustomerDto> updateCustomer
             (@PathVariable Long customerId,
             @Valid @RequestBody CustomerUpdateDto customerUpdateDto) {
+        log.info("CustomerController.updateCustomer - INICIO");
         Customer customerToUpdate = customerMapper.toCustomer(customerUpdateDto);
         Customer customerUpdated = customerService.updateCustomer(customerId, customerToUpdate);
         CustomerDto responseDto = customerMapper.toCustomerDto(customerUpdated);
 
+        log.info("CustomerController.updateCustomer - FIN");
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
     }
     
@@ -178,11 +192,12 @@ public class CustomerController {
     public ResponseEntity<AddressDto> setDefaultAddress(
             @PathVariable Long customerId,
             @PathVariable Long addressId) {
-        
+        log.info("CustomerController.setDefaultAddress - INICIO");
         Address newDefaultAddress = customerService.setDefaultAddress(customerId, addressId);
 
         AddressDto addressDto = addressMapper.toAddressDto(newDefaultAddress);
         
+        log.info("CustomerController.setDefaultAddress - FIN");
         return new ResponseEntity<>(addressDto, HttpStatus.OK);
     }
     
@@ -200,7 +215,9 @@ public class CustomerController {
     })
     @DeleteMapping("/{customerId}")
     public ResponseEntity<Void> deleteCustomerById(@PathVariable Long customerId) {
+        log.info("CustomerController.deleteCustomerById - INICIO");
         customerService.deleteById(customerId);
+        log.info("CustomerController.deleteCustomerById - FIN");
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

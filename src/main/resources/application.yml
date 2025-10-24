@@ -43,7 +43,7 @@ info:
 # Nombre de la aplicación (usado en logs, etc.)
 spring.application.name: proyecto
 
-# Configuración de Logging (ejemplo)
+# Configuración de Logging 
 logging:
   level:
     # Nivel general

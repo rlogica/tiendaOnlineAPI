@@ -2,6 +2,8 @@ package com.delogica.proyecto.controller;
 
 import java.time.LocalDateTime;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -37,6 +39,9 @@ import jakarta.validation.Valid;
 @RequestMapping("${spring.basePath}/orders")
 @Tag(name = "Pedidos", description = "API para la gestión de pedidos de clientes")
 public class OrderController {
+
+    private static final Logger log = LoggerFactory.getLogger(OrderController.class);
+
     private final OrderService orderService;
     private final OrderMapper orderMapper;
 
@@ -59,9 +64,10 @@ public class OrderController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime toDate,
             @RequestParam(required = false) OrderStatus status,
             Pageable pageable) {
-
+        log.info("OrderController.getOrders - INICIO");
         Page<Order> orderPage = orderService.findAll(customerId, fromDate, toDate, status, pageable);
         Page<OrderDto> orderDtoPage = orderPage.map(orderMapper::toOrderDto);
+        log.info("OrderController.getOrders - FIN");
         return new ResponseEntity<>(orderDtoPage, HttpStatus.OK);
     }
 
@@ -76,8 +82,10 @@ public class OrderController {
     })
     @GetMapping("{orderId}")
     public ResponseEntity<OrderDto> getOrderById(@PathVariable Long orderId) {
+        log.info("OrderController.getOrderById - INICIO");
         Order order = orderService.findById(orderId);
         OrderDto orderDto = orderMapper.toOrderDto(order);
+        log.info("OrderController.getOrderById - FIN");
         return new ResponseEntity<>(orderDto, HttpStatus.OK);
     }
 
@@ -99,12 +107,14 @@ public class OrderController {
     })
     @PostMapping
     public ResponseEntity<OrderDto> createOrder(@Valid @RequestBody OrderCreateDto createDto) {
+        log.info("OrderController.createOrder - INICIO");
         // Llama al servicio, que contiene toda la lógica de negocio.
         Order newOrder = orderService.createOrder(createDto);
         
         // Mapea la entidad Order devuelta a un OrderDto para la respuesta.
         OrderDto responseDto = orderMapper.toOrderDto(newOrder);
         
+        log.info("OrderController.createOrder - FIN");
         // Devuelve la respuesta con el DTO y el código de estado correcto.
         return new ResponseEntity<>(responseDto, HttpStatus.CREATED);
     }
@@ -129,10 +139,11 @@ public class OrderController {
     public ResponseEntity<OrderDto> updateOrderStatus(
             @PathVariable Long orderId,
             @Valid @RequestBody OrderStatusUpdateDto updateDto) {
-        
+        log.info("OrderController.updateOrderStatus - INICIO");
         Order updatedOrder = orderService.updateOrderStatus(orderId, updateDto.getNewStatus());
         OrderDto responseDto = orderMapper.toOrderDto(updatedOrder);
 
+        log.info("OrderController.updateOrderStatus - FIN");
         return new ResponseEntity<>(responseDto, HttpStatus.OK);
     }
     

@@ -59,11 +59,11 @@ public class ProductController {
             @RequestParam(required = false) String name,
             @RequestParam(required = false) Boolean active,
             Pageable pageable) {
-        log.info("Recibiendo solicitud getProducts en ProductController");
+        log.info("ProductController.getProducts - INICIO");
         Page<Product> productPage = productService.findAll(name, active, pageable);
         Page<ProductDto> productDtoPage = productPage.map(productMapper::toProductDto);
 
-        log.info("Saliendo de ProductController");
+        log.info("ProductController.getProducts - FIN");
         return new ResponseEntity<>(productDtoPage, HttpStatus.OK);
     }
 
@@ -78,8 +78,10 @@ public class ProductController {
     })
     @GetMapping("{productId}")
     public ResponseEntity<ProductDto> getProductById(@PathVariable Long productId) {
+        log.info("ProductController.getProductById - INICIO");
         Product product = productService.findById(productId);
         ProductDto productDto = productMapper.toProductDto(product);
+        log.info("ProductController.getProductById - FIN");
         return new ResponseEntity<>(productDto, HttpStatus.OK);
     }
     
@@ -98,9 +100,11 @@ public class ProductController {
     })
     @PostMapping
     public ResponseEntity<ProductDto> createProduct(@Valid @RequestBody ProductCreateDto productCreateDto) {
+        log.info("ProductController.createProduct - INICIO");
         Product product = productMapper.toProduct(productCreateDto);
         Product createdProduct = productService.createProduct(product);
         ProductDto createdProductDto = productMapper.toProductDto(createdProduct);
+        log.info("ProductController.createProduct - FIN");
         return new ResponseEntity<>(createdProductDto, HttpStatus.CREATED);
     }
 
@@ -122,10 +126,12 @@ public class ProductController {
             (@PathVariable Long productId, 
             @Valid @RequestBody ProductUpdateDto productUpdateDto) {
 
+        log.info("ProductController.updateProduct - INICIO");
         Product productToUpdate = productMapper.toProduct(productUpdateDto);
         Product updatedProduct = productService.updateProduct(productId, productToUpdate);
         ProductDto updatedProductDto = productMapper.toProductDto(updatedProduct);
 
+        log.info("ProductController.updateProduct - FIN");
         return new ResponseEntity<>(updatedProductDto, HttpStatus.OK);
     }
 
@@ -139,7 +145,9 @@ public class ProductController {
     })
     @DeleteMapping("/{productId}")
     public ResponseEntity<Void> deleteProductById(@PathVariable Long productId) {
+        log.info("ProductController.deleteProductById - INICIO");
         productService.desactivate(productId);
+        log.info("ProductController.deleteProductById - FIN");
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
     
